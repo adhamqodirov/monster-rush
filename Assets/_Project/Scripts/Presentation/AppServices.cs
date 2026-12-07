@@ -26,5 +26,11 @@ namespace MonsterRush.Presentation
         public ContentSet Content { get; }
         public IBackend Backend { get; }
         public ProgressSync Sync { get; }
+
+        /// <summary>Tells the backend the player's current nickname (shown on the leaderboard). Fire and forget; failures are logged.</summary>
+        public async void PushPlayerName()
+        {
+            await Backend.SetPlayerNameAsync(Settings.Current.PlayerName);
+        }
     }
 }

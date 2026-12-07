@@ -37,6 +37,7 @@ namespace MonsterRush.Presentation
                 Services.Haptics.Play(HapticStrength.Light);
             };
             ShowMenu();
+            Services.PushPlayerName();
         }
 
         private void BuildCanvas()

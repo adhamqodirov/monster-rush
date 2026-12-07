@@ -2,7 +2,7 @@
 
 ## 1. Pitch
 Top-down 2D survivor. A hero alone in a dark graveyard fights growing monster hordes for **10 minutes**. Movement is the only
-input; weapons fire automatically. Bosses at **5:00** and **10:00**. Surviving 10:00 (or killing the last boss) is victory.
+input; weapons fire automatically. Bosses at **5:00** and **9:00**. Killing the second boss, or surviving to 10:00, is victory.
 
 ## 2. Controls
 Floating virtual joystick (appears where the thumb touches, anywhere on screen). WASD / arrows in the Editor. Portrait only.
@@ -34,7 +34,7 @@ left the fallback cards are "Heal 30%" and "+gold". The game slows to a near sto
 | Skeleton Archer | keeps distance, shoots arrows |
 | Charger | telegraphed dash |
 | **Boss 1** (5:00) | giant slime: jump slam, splits on death |
-| **Boss 2** (10:00) | necromancer: summons, radial projectiles |
+| **Boss 2** (9:00) | necromancer: summons, radial projectiles. Spawns at 9:00 rather than 10:00 so the player can actually fight it before the run ends |
 
 Boss HP bar on top. **Wave Director:** a data-driven timeline (spawn rate, composition, HP multiplier over time); spawn just outside
 the camera; cap on alive enemies; a "swarm" event about every 90 s.
@@ -57,9 +57,9 @@ Level-Up cards → Pause (current build, Resume, Quit) → Result (Victory/Death
 All text is localized RU/EN.
 
 ## 11. Art and audio
-Free **CC0 Kenney** packs (see README for the exact packs). Pixel art: point filtering, consistent pixels-per-unit, integer scaling.
-Infinite-feel ground from chunked tiles with props. Fallback when a download is blocked: generated art. Sounds are synthesised
-(`SoundSynth`) unless a CC0 pack is used.
+The Kenney download was refused from the build environment, so the brief's fallback applies: **all art is generated pixel art**
+(`GameSprites` draws every sprite from ASCII rows into one atlas at start-up, 16 px per unit, point filtering; UI art comes from `Raster`).
+Infinite-feel ground from a tiled sprite plus chunked props. All sounds are synthesised (`SoundSynth`), no audio files.
 
 ## 12. Leaderboard score
 `score = survival seconds × 1000 + kills`, sorted descending (leaderboard `best_runs`).

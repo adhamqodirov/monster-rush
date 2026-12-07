@@ -10,8 +10,8 @@ namespace MonsterRush.Editor
         public const string CompanyName = "AdhamQodirov";
         public const string ProductName = "Monster Rush";
         public const string PackageId = "com.adhamqodirov.monsterrush";
-        public const string Version = "0.1.0";
-        public const int VersionCode = 1;
+        public const string Version = "1.0.0";
+        public const int VersionCode = 2;
 
         [MenuItem("Tools/MonsterRush/Apply Player Settings")]
         public static void Apply()

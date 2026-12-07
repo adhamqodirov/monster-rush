@@ -73,6 +73,7 @@ namespace MonsterRush.Presentation.Screens
             settings.PlayerName = cleaned;
             _name.text = cleaned;
             Save();
+            App.Services.PushPlayerName();
         }
 
         private void Row(string key, float y, bool value, Action<bool> changed)

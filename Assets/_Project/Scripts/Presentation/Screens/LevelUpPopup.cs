@@ -81,7 +81,7 @@ namespace MonsterRush.Presentation.Screens
             iconImage.rectTransform.Stretch(26f, 26f, 26f, 26f);
 
             TextMeshProUGUI name = Ui.Text("Name", card.rectTransform, "", 50f, Palette.Sand, TextAlignmentOptions.Left, bold: true).Localize(nameKey);
-            name.rectTransform.Place(new Vector2(0f, 1f), new Vector2(270f, -62f), new Vector2(430f, 70f), new Vector2(0f, 0.5f));
+            name.rectTransform.Place(new Vector2(0f, 1f), new Vector2(270f, -62f), new Vector2(345f, 70f), new Vector2(0f, 0.5f));
             name.enableAutoSizing = true;
             name.fontSizeMax = 50f;
             name.fontSizeMin = 30f;
@@ -93,9 +93,9 @@ namespace MonsterRush.Presentation.Screens
             if (isItem)
             {
                 bool fresh = choice.NewLevel == 1;
-                TextMeshProUGUI tag = Ui.Text("Tag", card.rectTransform, "", 34f, fresh ? Palette.Teal : Palette.Gold, TextAlignmentOptions.Right, bold: true);
+                TextMeshProUGUI tag = Ui.Text("Tag", card.rectTransform, "", 30f, fresh ? Palette.Teal : Palette.Gold, TextAlignmentOptions.Right, bold: true);
                 tag.Localize(() => fresh ? Loc.T("card.new") : Loc.F("card.level", choice.NewLevel));
-                tag.rectTransform.Place(new Vector2(1f, 1f), new Vector2(-36f, -54f), new Vector2(240f, 50f), new Vector2(1f, 0.5f));
+                tag.rectTransform.Place(new Vector2(1f, 1f), new Vector2(-36f, -62f), new Vector2(200f, 50f), new Vector2(1f, 0.5f));
 
                 for (int i = 0; i < 5; i++)
                 {

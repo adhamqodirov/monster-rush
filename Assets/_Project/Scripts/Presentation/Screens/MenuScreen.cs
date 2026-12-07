@@ -43,7 +43,7 @@ namespace MonsterRush.Presentation.Screens
             Ui.Button("Upgrades", buttons, "", ButtonStyle.Secondary, new Vector2(760f, 120f), () => App.ShowScreen<ShopScreen>(x => x.Build())).Localize("menu.upgrades");
             Ui.Button("Leaderboard", buttons, "", ButtonStyle.Secondary, new Vector2(760f, 120f), () => App.ShowScreen<LeaderboardScreen>(x => x.Build())).Localize("menu.leaderboard");
             Ui.Button("Settings", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
-                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1180f), p => p.Build())).Localize("menu.settings");
+                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1320f), p => p.Build())).Localize("menu.settings");
 
             BuildLanguageButton();
 

@@ -20,10 +20,10 @@ Dependencies point inward: Presentation → Infrastructure → Application → C
   an Editor script. Core consumes plain data (`*Def` structs) so the server can load the same numbers from JSON.
 
 ## 3. Performance plan (target: 300+ enemies at 60 FPS on a mid-range phone)
-- No Rigidbody per enemy: one `EnemyManager` loop moves all enemies in flat arrays.
+- No Rigidbody per enemy: `EnemySystem` keeps enemies in one struct array (capacity 480) advanced in a single loop.
 - Spatial hash grid for separation, projectile hits and gem magnet queries.
-- Pools for enemies, projectiles, gems, damage numbers and particles. Zero per-frame GC allocations in hot paths.
-- One sprite atlas, SRP Batcher, merged distant gems, an alive-enemy cap. A debug overlay (FPS, alive enemies) is toggled in Settings.
+- `SpritePool` / pooled projectiles, pickups, fx and damage numbers. Zero per-frame GC allocations in hot paths (the debug overlay shows the GC0 counter).
+- One generated sprite atlas and one shared unlit sprite material, an alive-enemy cap. The debug overlay (FPS, simulation ms, GC0, alive counts) is toggled in Settings.
 
 ## 4. Backend (Unity Cloud Code module `MonsterRush`)
 Same UGS project as Fleet Duel (anonymous Authentication, Cloud Save, Cloud Code, Leaderboards).
@@ -36,3 +36,9 @@ Same UGS project as Fleet Duel (anonymous Authentication, Cloud Save, Cloud Code
 
 ## 5. Tests
 EditMode (Core: XP curve, damage/crit, modifier stacking, upgrade roll, wave director, run validation) and xUnit for the server module.
+
+## 6. Sync model (offline-first)
+`ProgressSync` keeps a local queue of finished runs and purchases (`ProfileService`, PlayerPrefs JSON). When the backend is reachable it
+sends them in order and then adopts the server profile as the truth. Each run has a `RunId`; the server remembers the last 30 and
+returns `Duplicate` for a resend, so a retry never pays twice. The leaderboard is best-effort: if it is down or not set up, the run
+and its gold are still saved and the next resend of the same run puts the score on the board.

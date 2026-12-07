@@ -14,3 +14,13 @@
 - Core (stats, damage/crit, XP curve, upgrade roller, wave director, run validator, meta profile) + 61 EditMode tests.
 - Gameplay layer in `Presentation/Game`: struct-array enemies with spatial hash, pooled projectiles/pickups/fx, tiled ground with chunked props, floating joystick.
 - Art: generated pixel-art atlas (Kenney download returned "forbidden"; brief allows the fallback).
+
+## 2026-12-07 — M3-M6
+- Boss and victory path played through in Play Mode (clock jumped via reflection): boss 1 killed, boss 2 killed -> Victory -> result screen.
+  Found and fixed a crash: killing the final boss ended the run (clearing all enemies) before the enemy was released.
+- Backend: `RunService` (GetProfile, SubmitRun, BuyUpgrade, GetLeaderboard) with Cloud Save profile (write-lock, retries), RunId idempotency,
+  `submitted_too_fast`, leaderboard failures non-fatal. 24 xUnit tests. Deployed through the Editor Deployment API.
+- Client: `ProgressSync` (offline queue, optimistic buy, server profile adopted), shop and leaderboard screens, player name pushed to UGS.
+- Bugs found by screenshots: shop gold icon blank (atlas built lazily), level-up card title overlapped the NEW badge, settings DONE button overlapped language buttons, missing AudioListener (silent game). All fixed.
+- Performance (Editor, ~300-330 enemies): sim 0.9-1.5 ms/frame, 0 GC collections, 361 draw calls / 10 SetPass. Debug overlay shows FPS, sim ms, GC0.
+- Docs: README (screenshots, Mermaid), INTERVIEW_NOTES (RU), GAME_DESIGN/ARCHITECTURE updated. Version 1.0.0 (versionCode 2). No packages added.

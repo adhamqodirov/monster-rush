@@ -23,6 +23,7 @@ namespace MonsterRush.Presentation.Screens
             TextMeshProUGUI hint = Ui.Text("Hint", Root, "", 34f, Palette.TextDim, TextAlignmentOptions.Center).Localize("shop.hint");
             hint.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -230f), new Vector2(900f, 50f), new Vector2(0.5f, 0.5f));
 
+            GameSprites.Build();
             Image coin = Ui.Image("Coin", Root, GameSprites.Coin, Color.white);
             coin.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(-70f, -320f), new Vector2(80f, 80f), new Vector2(0.5f, 0.5f));
             _gold = Ui.Text("Gold", Root, "0", 70f, Palette.Gold, TextAlignmentOptions.Left, bold: true);

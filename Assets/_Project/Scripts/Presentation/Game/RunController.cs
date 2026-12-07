@@ -38,6 +38,15 @@ namespace MonsterRush.Presentation.Game
 
         public RunContext Context => _ctx;
 
+        /// <summary>Smoothed CPU milliseconds the gameplay simulation takes per frame (shown in the debug overlay).</summary>
+        public float SimMilliseconds { get; private set; }
+
+        /// <summary>Gen-0 garbage collections since the run started: stays flat when the hot paths allocate nothing.</summary>
+        public int GcCollections => GC.CollectionCount(0) - _gcAtStart;
+
+        private int _gcAtStart;
+        private readonly System.Diagnostics.Stopwatch _stopwatch = new System.Diagnostics.Stopwatch();
+
         public void Begin(App app)
         {
             _app = app;
@@ -82,6 +91,7 @@ namespace MonsterRush.Presentation.Game
 
             _hud = _app.ShowScreen<RunHud>(h => h.Build(this, _session));
             _cameraPos = Vector2.zero;
+            _gcAtStart = GC.CollectionCount(0);
             _camera.transform.position = new Vector3(0f, 0f, -10f);
             _ground.Update(Vector2.zero);
         }
@@ -219,6 +229,7 @@ namespace MonsterRush.Presentation.Game
 
             if (dt > 0f)
             {
+                _stopwatch.Restart();
                 _session.Tick(dt);
                 bool spawning = _session.State == RunState.Playing;
                 _ctx.Enemies.Update(dt, spawning);
@@ -226,6 +237,8 @@ namespace MonsterRush.Presentation.Game
                 _ctx.Projectiles.Update(dt);
                 _ctx.Pickups.Update(dt);
                 AnnounceSwarm();
+                _stopwatch.Stop();
+                SimMilliseconds = Mathf.Lerp(SimMilliseconds, (float)_stopwatch.Elapsed.TotalMilliseconds, 0.05f);
             }
             else if (state == RunState.BossIntro)
             {
@@ -234,6 +247,7 @@ namespace MonsterRush.Presentation.Game
 
             _ctx.Fx.Update(realDt, state == RunState.Paused ? 0f : realDt);
             _ground.Update(_hero.Position);
+            UpdateCameraSize();
             UpdateCamera(realDt);
             UpdateHud(realDt);
 
@@ -257,6 +271,16 @@ namespace MonsterRush.Presentation.Game
             }
 
             _swarmAnnounced = swarm;
+        }
+
+        /// <summary>Shows a fixed 11-unit-wide slice of the world whatever the screen shape (rotation, foldables, editor resizing).</summary>
+        private void UpdateCameraSize()
+        {
+            const float visibleWidth = 11f;
+            float size = Mathf.Max(7f, visibleWidth * 0.5f / Mathf.Max(0.2f, _camera.aspect));
+            _camera.orthographicSize = size;
+            _ctx.CamHalfHeight = size;
+            _ctx.CamHalfWidth = size * _camera.aspect;
         }
 
         private void UpdateCamera(float realDt)

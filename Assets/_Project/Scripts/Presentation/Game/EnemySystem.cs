@@ -507,6 +507,7 @@ namespace MonsterRush.Presentation.Game
         {
             ref Enemy e = ref Items[id];
             EnemyDef def = _ctx.Content.Enemies[e.Def];
+            int bossNumber = -1;
             Color puff = e.Behavior == EnemyBehavior.ZigZag ? new Color(0.7f, 0.4f, 1f) : e.Behavior == EnemyBehavior.Charger ? new Color(1f, 0.4f, 0.3f)
                 : e.Behavior == EnemyBehavior.Tank || e.Behavior == EnemyBehavior.Archer ? new Color(0.85f, 0.85f, 0.9f) : new Color(0.5f, 1f, 0.6f);
             _ctx.Fx.Burst(e.Pos, e.IsBoss ? 40 : 9, puff, e.IsBoss ? 9f : 4.5f, e.IsBoss ? 0.9f : 0.45f, e.IsBoss ? 0.9f : 0.4f);
@@ -533,12 +534,10 @@ namespace MonsterRush.Presentation.Game
                     BossIndex = -1;
                 }
 
-                _ctx.Session.RegisterKill();
-                _ctx.Session.RegisterBossKill(e.BossIndex);
+                bossNumber = e.BossIndex;
             }
             else
             {
-                _ctx.Session.RegisterKill();
                 _ctx.Pickups.Drop(PickupType.Gem, e.Pos, XpByTier[Mathf.Clamp(def.XpTier, 1, 3)]);
                 if (Random.value < def.GoldChance)
                 {
@@ -556,12 +555,23 @@ namespace MonsterRush.Presentation.Game
                 }
             }
 
+            // Release first: registering a boss kill can end the run, which clears every enemy (including this one).
             Release(id);
+            _ctx.Session.RegisterKill();
+            if (bossNumber >= 0)
+            {
+                _ctx.Session.RegisterBossKill(bossNumber);
+            }
         }
 
         private void Release(int id)
         {
             ref Enemy e = ref Items[id];
+            if (!e.Alive)
+            {
+                return;
+            }
+
             e.Alive = false;
             _pool.Release(e.Sr);
             e.Sr = null;

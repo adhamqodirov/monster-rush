@@ -1,9 +1,11 @@
 # Roadmap — Monster Rush
 
-- [x] **M0** Bootstrap: project copied from Fleet Duel, Battleship code removed, namespaces `MonsterRush.*`, docs, GitHub repo, MCP
-- [x] **M1** Core + EditMode tests
-- [x] **M2** Hero movement, camera, ground, 2 enemies, Magic Bolt, damage/death, XP/level-up → playable APK (Checkpoint A)
-- [~] **M3** All weapons, passives and enemies, Wave Director, bosses, victory
-- [ ] **M4** Juice, audio, menus, meta shop, RU/EN, settings
-- [ ] **M5** Cloud Code backend + leaderboard
-- [ ] **M6** Performance pass, polish, README, INTERVIEW_NOTES, v1.0.0 APK, tag
+- [x] M0 Bootstrap (Fleet Duel toolkit kept, game-specific code removed)
+- [x] M1 Core + EditMode tests
+- [x] M2 Playable slice, Checkpoint A APK (v0.1.0)
+- [x] M3 All weapons / passives / enemies, Wave Director, bosses, victory (boss 2 verified live: kill -> Victory -> result)
+- [x] M4 Juice, synthesised audio, menus, upgrade shop, RU/EN, settings (name, sound, vibration, performance overlay)
+- [x] M5 Cloud Code module (deployed), offline sync queue, leaderboard screen
+  - [ ] Owner step: create the `best_runs` leaderboard in the Unity dashboard (see README / HANDOFF)
+- [x] M6 Performance measurements, README, INTERVIEW_NOTES, v1.0.0
+- [ ] Measure on a physical phone; real CC0 art/audio; run replay for stronger anti-cheat

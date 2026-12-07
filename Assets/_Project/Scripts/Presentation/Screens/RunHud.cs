@@ -164,7 +164,7 @@ namespace MonsterRush.Presentation.Screens
                     _fps = _debugFrames / _debugClock;
                     _debugClock = 0f;
                     _debugFrames = 0;
-                    _debug.SetText("{0:0} FPS\nenemies {1}  shots {2}  pickups {3}", _fps, _run.Context.Enemies.Alive, _run.Context.Projectiles.Alive, _run.Context.Pickups.Alive);
+                    _debug.SetText("{0:0} FPS  sim {1:0.00} ms  GC0 {2}\nenemies {3}  shots {4}  pickups {5}", _fps, _run.SimMilliseconds, _run.GcCollections, _run.Context.Enemies.Alive, _run.Context.Projectiles.Alive, _run.Context.Pickups.Alive);
                 }
             }
         }
