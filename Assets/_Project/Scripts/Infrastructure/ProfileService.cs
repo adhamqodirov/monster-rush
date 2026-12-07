@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MonsterRush.Application;
 using MonsterRush.Core;
 using UnityEngine;
 
@@ -10,13 +11,14 @@ namespace MonsterRush.Infrastructure
     {
         public MetaProfile Profile = new MetaProfile();
         public List<RunSummary> PendingRuns = new List<RunSummary>();
+        public List<string> PendingBuys = new List<string>();
     }
 
     /// <summary>
     /// Local copy of the player's permanent progress (gold, shop levels, best score) plus runs waiting to be sent to the server.
     /// In online mode the server is authoritative and overwrites this copy; offline the game stays fully playable from it.
     /// </summary>
-    public sealed class ProfileService
+    public sealed class ProfileService : IProfileRepository
     {
         private const string Key = "monsterrush.profile.v1";
         private readonly ProfileSave _save;
@@ -30,6 +32,31 @@ namespace MonsterRush.Infrastructure
 
         public MetaProfile Profile => _save.Profile;
         public IReadOnlyList<RunSummary> PendingRuns => _save.PendingRuns;
+        public IReadOnlyList<string> PendingBuys => _save.PendingBuys;
+
+        public void DequeueRun()
+        {
+            if (_save.PendingRuns.Count > 0)
+            {
+                _save.PendingRuns.RemoveAt(0);
+                Save();
+            }
+        }
+
+        public void DequeueBuy()
+        {
+            if (_save.PendingBuys.Count > 0)
+            {
+                _save.PendingBuys.RemoveAt(0);
+                Save();
+            }
+        }
+
+        public void EnqueueBuy(string upgradeId)
+        {
+            _save.PendingBuys.Add(upgradeId);
+            Save();
+        }
 
         /// <summary>Applies a finished run locally (gold, best score) and queues it for the server.</summary>
         public void CommitRun(RunSummary summary, bool queueForServer)
@@ -46,12 +73,6 @@ namespace MonsterRush.Infrastructure
                 _save.PendingRuns.Add(summary);
             }
 
-            Save();
-        }
-
-        public void ClearPending()
-        {
-            _save.PendingRuns.Clear();
             Save();
         }
 

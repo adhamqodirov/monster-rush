@@ -19,6 +19,7 @@ namespace MonsterRush.CloudCode.Profiles
         public string Reason { get; set; } = string.Empty;
 
         public bool Duplicate { get; set; }
+        public bool LeaderboardUpdated { get; set; }
         public long Score { get; set; }
         public int GoldAdded { get; set; }
         public ProfileDto Profile { get; set; }
@@ -34,5 +35,8 @@ namespace MonsterRush.CloudCode.Profiles
     {
         public List<LeaderboardRow> Top { get; set; } = new List<LeaderboardRow>();
         public LeaderboardRow Own { get; set; }
+
+        /// <summary>False when the leaderboard service could not be reached (or is not set up).</summary>
+        public bool Available { get; set; } = true;
     }
 }

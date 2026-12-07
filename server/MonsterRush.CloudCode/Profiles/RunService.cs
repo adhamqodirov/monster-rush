@@ -55,7 +55,9 @@ namespace MonsterRush.CloudCode.Profiles
 
                 if (!string.IsNullOrEmpty(summary.RunId) && state.RecentRunIds.Contains(summary.RunId))
                 {
-                    return new SubmitRunResult { Accepted = true, Duplicate = true, Score = RunScoring.Score(summary), Profile = ToDto(state) };
+                    // The score may not have reached the board the first time (board down); the board keeps only the best, so resending is harmless.
+                    bool resent = await TrySubmitScoreAsync(playerId, RunScoring.Score(summary));
+                    return new SubmitRunResult { Accepted = true, Duplicate = true, Score = RunScoring.Score(summary), LeaderboardUpdated = resent, Profile = ToDto(state) };
                 }
 
                 if (state.LastRunUnixSeconds > 0)
@@ -89,8 +91,8 @@ namespace MonsterRush.CloudCode.Profiles
 
                 if (await _store.SaveAsync(playerId, state, loaded?.ConcurrencyToken))
                 {
-                    await _board.SubmitScoreAsync(playerId, score);
-                    return new SubmitRunResult { Accepted = true, Score = score, GoldAdded = summary.Gold, Profile = ToDto(state) };
+                    bool onBoard = await TrySubmitScoreAsync(playerId, score);
+                    return new SubmitRunResult { Accepted = true, Score = score, GoldAdded = summary.Gold, LeaderboardUpdated = onBoard, Profile = ToDto(state) };
                 }
             }
 
@@ -120,9 +122,21 @@ namespace MonsterRush.CloudCode.Profiles
 
         public async Task<LeaderboardView> GetLeaderboardAsync(string playerId)
         {
-            IReadOnlyList<LeaderboardRow> top = await _board.GetTopAsync(LeaderboardSize);
-            LeaderboardRow own = await _board.GetOwnAsync(playerId);
             var view = new LeaderboardView();
+            IReadOnlyList<LeaderboardRow> top;
+            LeaderboardRow own;
+            try
+            {
+                top = await _board.GetTopAsync(LeaderboardSize);
+                own = await _board.GetOwnAsync(playerId);
+            }
+            catch (Exception)
+            {
+                // The leaderboard service is down or not set up yet: the rest of the game must not care.
+                view.Available = false;
+                return view;
+            }
+
             foreach (LeaderboardRow row in top)
             {
                 row.IsYou = own != null && row.Rank == own.Rank && row.Score == own.Score;
@@ -136,6 +150,20 @@ namespace MonsterRush.CloudCode.Profiles
             }
 
             return view;
+        }
+
+        /// <summary>Score submission is best-effort: the run itself (gold, best score) is already safely stored.</summary>
+        private async Task<bool> TrySubmitScoreAsync(string playerId, long score)
+        {
+            try
+            {
+                await _board.SubmitScoreAsync(playerId, score);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private async Task CountRejectionAsync(string playerId)

@@ -48,8 +48,11 @@ namespace MonsterRush.CloudCode.Tests
     {
         private readonly Dictionary<string, long> _best = new();
 
+        public bool Broken { get; set; }
+
         public Task SubmitScoreAsync(string playerId, long score)
         {
+            if (Broken) throw new InvalidOperationException("leaderboard down");
             if (!_best.TryGetValue(playerId, out long old) || score > old)
             {
                 _best[playerId] = score;
@@ -60,6 +63,7 @@ namespace MonsterRush.CloudCode.Tests
 
         public Task<IReadOnlyList<LeaderboardRow>> GetTopAsync(int limit)
         {
+            if (Broken) throw new InvalidOperationException("leaderboard down");
             var rows = _best.OrderByDescending(p => p.Value).Take(limit)
                 .Select((p, i) => new LeaderboardRow { Rank = i + 1, PlayerName = "Hunter " + p.Key, Score = p.Value }).ToList();
             return Task.FromResult<IReadOnlyList<LeaderboardRow>>(rows);

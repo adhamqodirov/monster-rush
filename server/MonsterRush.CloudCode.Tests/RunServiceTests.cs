@@ -220,6 +220,44 @@ namespace MonsterRush.CloudCode.Tests
         }
     }
 
+    public class LeaderboardOutageTests
+    {
+        [Fact]
+        public async Task RunIsStillAccepted_WhenTheLeaderboardIsDown()
+        {
+            var kit = new RunServiceKit();
+            kit.Board.Broken = true;
+            SubmitRunResult result = await kit.Service.SubmitRunAsync("p1", RunServiceKit.GoodRun());
+            Assert.True(result.Accepted);
+            Assert.False(result.LeaderboardUpdated);
+            Assert.Equal(120, result.Profile.Gold);
+        }
+
+        [Fact]
+        public async Task ResendingTheRun_PutsTheScoreOnTheBoardOnceItIsBack()
+        {
+            var kit = new RunServiceKit();
+            kit.Board.Broken = true;
+            await kit.Service.SubmitRunAsync("p1", RunServiceKit.GoodRun("same"));
+            kit.Board.Broken = false;
+            SubmitRunResult again = await kit.Service.SubmitRunAsync("p1", RunServiceKit.GoodRun("same"));
+            Assert.True(again.Duplicate);
+            Assert.True(again.LeaderboardUpdated);
+            Assert.Equal(120, again.Profile.Gold);
+            Assert.NotNull(await kit.Board.GetOwnAsync("p1"));
+        }
+
+        [Fact]
+        public async Task GetLeaderboard_ReportsUnavailable_InsteadOfFailing()
+        {
+            var kit = new RunServiceKit();
+            kit.Board.Broken = true;
+            LeaderboardView view = await kit.Service.GetLeaderboardAsync("p1");
+            Assert.False(view.Available);
+            Assert.Empty(view.Top);
+        }
+    }
+
     public class SharedCoreTests
     {
         [Fact]

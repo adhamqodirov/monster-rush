@@ -68,6 +68,11 @@ namespace MonsterRush.Presentation
                 camera = go.AddComponent<Camera>();
             }
 
+            if (camera.GetComponent<AudioListener>() == null)
+            {
+                camera.gameObject.AddComponent<AudioListener>();
+            }
+
             camera.orthographic = true;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = UI.Palette.BackgroundBottom;

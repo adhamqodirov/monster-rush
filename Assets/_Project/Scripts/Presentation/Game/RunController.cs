@@ -303,8 +303,10 @@ namespace MonsterRush.Presentation.Game
 
             _ended = true;
             RunSummary summary = _session.Summary();
+            summary.RunId = Guid.NewGuid().ToString("N");
             long previousBest = _services.Profile.Profile.BestScore;
             _services.Profile.CommitRun(summary, queueForServer: true);
+            _ = _services.Sync.SyncAsync();
             long score = RunScoring.Score(summary);
             bool newBest = score > previousBest;
             Cleanup();

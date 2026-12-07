@@ -23,7 +23,7 @@ namespace MonsterRush.Presentation.UI
 
         private void HandleLanguageChanged() => OnLanguageChanged();
 
-        private void OnDestroy() => Loc.Changed -= HandleLanguageChanged;
+        protected virtual void OnDestroy() => Loc.Changed -= HandleLanguageChanged;
 
         /// <summary>Re-apply any text this screen sets from code (static labels use LocalizedText instead).</summary>
         protected virtual void OnLanguageChanged()

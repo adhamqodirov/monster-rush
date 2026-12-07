@@ -1,3 +1,4 @@
+using MonsterRush.Application;
 using MonsterRush.Core;
 using MonsterRush.Infrastructure;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace MonsterRush.Presentation
             Haptics = new HapticsService(Settings.Current);
             Profile = new ProfileService();
             Content = ContentAsset.Load();
+            Backend = new UgsBackend();
+            Sync = new ProgressSync(Backend, Profile);
         }
 
         public SettingsService Settings { get; }
@@ -21,5 +24,7 @@ namespace MonsterRush.Presentation
         public HapticsService Haptics { get; }
         public ProfileService Profile { get; }
         public ContentSet Content { get; }
+        public IBackend Backend { get; }
+        public ProgressSync Sync { get; }
     }
 }
