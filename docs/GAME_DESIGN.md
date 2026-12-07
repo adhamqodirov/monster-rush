@@ -1,17 +1,23 @@
 # Game design — Monster Rush
 
 ## 1. Pitch
-Top-down 2D survivor. A hero alone in a dark graveyard fights growing monster hordes for **10 minutes**. Movement is the only
+Top-down 3D survivor (angled camera). A hero alone in a monster-filled meadow fights growing monster hordes for **10 minutes**. Movement is the only
 input; weapons fire automatically. Bosses at **5:00** and **9:00**. Killing the second boss, or surviving to 10:00, is victory.
 
 ## 2. Controls
 Floating virtual joystick (appears where the thumb touches, anywhere on screen). WASD / arrows in the Editor. Portrait only.
 
-## 3. Hero
-Stats: max HP, move speed, armor, magnet radius, damage %, cooldown %, regen. 0.5 s invulnerability after a hit, with blink.
-Death plays an animation, then Game Over.
+## 3. Heroes
+| Hero | Starts with | HP | Speed | Armor | Crit |
+|---|---|---|---|---|---|
+| Wizard (balanced) | Magic Bolt | 100 | 4.2 | 0 | 5% |
+| Knight (tough, slow) | Orbiting Axes | 140 | 3.7 | 2 | 5% |
+| Ranger (fast, fragile) | Piercing Arrow | 80 | 4.8 | 0 | 12% |
 
-## 4. Weapons (4 × 5 levels)
+Chosen on the Hero Select screen after "Play" and remembered. The hero id is part of the run summary and validated by the server.
+Piercing Arrow (the fifth weapon) flies straight through enemies.
+
+## 4. Weapons (5 × 5 levels)
 | Weapon | Behaviour | Levels add |
 |---|---|---|
 | Magic Bolt | homing projectile at the nearest enemy | count, damage, pierce |
@@ -52,14 +58,15 @@ hit-stop on boss hits, low-HP red vignette, level-up burst + slow-mo during card
 every action.
 
 ## 10. Screens
-Boot → Main Menu (Play, Upgrades, Leaderboard, Settings, RU/EN) → Run (HUD: HP bar, XP bar + level, timer, kills, gold, pause) →
+Boot → Main Menu (3D hero in the forest; Play, Upgrades, Leaderboard, Settings, RU/EN) → Hero Select → Run (HUD: run timeline with
+boss markers, timer, score, gold, pause; portrait, HP, XP + level, weapon/passive slots; minimap; boss bar and off-screen arrow) →
 Level-Up cards → Pause (current build, Resume, Quit) → Result (Victory/Death, time, kills, level, gold earned, best, Retry, Menu).
 All text is localized RU/EN.
 
 ## 11. Art and audio
-The Kenney download was refused from the build environment, so the brief's fallback applies: **all art is generated pixel art**
-(`GameSprites` draws every sprite from ASCII rows into one atlas at start-up, 16 px per unit, point filtering; UI art comes from `Raster`).
-Infinite-feel ground from a tiled sprite plus chunked props. All sounds are synthesised (`SoundSynth`), no audio files.
+Stylized 3D with Quaternius CC0 models (heroes, monsters, nature, props), custom toon shaders, a warm late-afternoon sun, fog and bloom.
+Monsters: Slime = pink blob, Bat = small dragon, Golem = yeti, Skeleton Archer = wizard blob, Charger = demon, bosses = giant spiky
+blob and ghost skull. UI: dark panels with bronze-gold frames, icons painted in code. All sounds are synthesised (`SoundSynth`).
 
 ## 12. Leaderboard score
 `score = survival seconds × 1000 + kills`, sorted descending (leaderboard `best_runs`).

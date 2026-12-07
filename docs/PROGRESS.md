@@ -24,3 +24,14 @@
 - Bugs found by screenshots: shop gold icon blank (atlas built lazily), level-up card title overlapped the NEW badge, settings DONE button overlapped language buttons, missing AudioListener (silent game). All fixed.
 - Performance (Editor, ~300-330 enemies): sim 0.9-1.5 ms/frame, 0 GC collections, 361 draw calls / 10 SetPass. Debug overlay shows FPS, sim ms, GC0.
 - Docs: README (screenshots, Mermaid), INTERVIEW_NOTES (RU), GAME_DESIGN/ARCHITECTURE updated. Version 1.0.0 (versionCode 2). No packages added.
+
+## 2026-12-07 — v1.1.0: 3D presentation (docs/AUTOPILOT_3D.md)
+- Quaternius CC0 subset imported by script (`Import Quaternius Assets`); generated runtime assets by `Build Visual Library`. No packages added.
+- Presentation rewritten for 3D: custom toon/ground/fx shaders, instanced `WorldRenderer`, baked monster frames, hero Animator controllers,
+  prop field, High/Low URP presets with automatic drop, fantasy HUD, minimap, hero select, 3D menu diorama. Sim and rules unchanged.
+- Core/server: 3 heroes, Piercing Arrow, hero id in run summary and validation, 150 enemy cap. 79 EditMode + 27 xUnit tests pass.
+- Deviation from the brief: the crowd uses baked mesh animation + instancing instead of Animators with culling.
+- Fixed from play-mode screenshots: menu camera passing through trees, screenshot tool dropping the UI, dark language buttons in Settings.
+  Runs touched by a test hook are no longer sent to the server (earlier scripted runs today were, from the Editor's test player).
+- Cloud Code redeployed. Live test SubmitRun: accepted, hero echoed, `LeaderboardUpdated=false` (board `best_runs` still missing).
+- Editor performance (Apple M2, 1080x2400): High ~340 FPS (136 alive / 114 on screen), Low ~350 FPS (106 / 92). No phone measurement.

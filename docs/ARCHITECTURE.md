@@ -7,23 +7,33 @@ Core            pure C# (noEngineReferences, C# 9 / netstandard2.1). Stats and m
 Application     RunSession state machine, meta progression, settings, localization, service interfaces. No UnityEngine types
                 except where noted (Application references Core only).
 Infrastructure  PlayerPrefs/JSON save, audio (synthesised), haptics, UGS client (Auth, Cloud Code).
-Presentation    MonoBehaviours: Bootstrapper (composition root), App (navigation), hero, enemies, weapons, projectiles, pickups,
-                HUD, screens, tweens, UI toolkit built from code.
+Presentation    MonoBehaviours: Bootstrapper (composition root), App (navigation); World/ (3D stage, camera, props, instancing),
+                Game/ (hero, enemies, weapons, projectiles, pickups, effects), HUD, minimap, screens, UI toolkit built from code.
 ```
 Dependencies point inward: Presentation → Infrastructure → Application → Core.
 
 ## 2. Rules
 - One composition root (`Bootstrapper`); services are passed explicitly (`AppServices`). No singletons.
-- UI is built from code (no prefabs, no hand-edited YAML); the Boot scene holds a camera and the `Bootstrapper`.
+- UI is built from code (no prefabs, no hand-edited YAML); the Boot scene holds a camera, the sun (with fog and ambient settings) and the `Bootstrapper`.
 - Events for HUD updates (the run session raises C# events, the HUD subscribes).
 - Data-driven content: ScriptableObjects (weapons per level, enemies, bosses, wave timeline, passives, shop upgrades) are created by
   an Editor script. Core consumes plain data (`*Def` structs) so the server can load the same numbers from JSON.
 
-## 3. Performance plan (target: 300+ enemies at 60 FPS on a mid-range phone)
-- No Rigidbody per enemy: `EnemySystem` keeps enemies in one struct array (capacity 480) advanced in a single loop.
-- Spatial hash grid for separation, projectile hits and gem magnet queries.
-- `SpritePool` / pooled projectiles, pickups, fx and damage numbers. Zero per-frame GC allocations in hot paths (the debug overlay shows the GC0 counter).
-- One generated sprite atlas and one shared unlit sprite material, an alive-enemy cap. The debug overlay (FPS, simulation ms, GC0, alive counts) is toggled in Settings.
+## 3. Rendering (3D) and performance (target: 60 FPS on a mid-range phone, up to 150 enemies alive)
+The simulation is still 2D (`Vector2`); the view draws a point `(x, y)` on the ground plane as `(x, 0, y)`. Rules, backend and tests
+did not change when the presentation went from sprites to 3D.
+
+- `World/Stage` owns the camera, light-dependent settings, post volume, ground, prop field and quality preset. Gameplay systems
+  advance in `Update` and queue draws from `Stage.LateUpdate` through one callback.
+- `World/WorldRenderer` batches everything by (mesh, material, shadow flag) and draws with `Graphics.RenderMeshInstanced`;
+  per-instance tint, hit flash and dissolve are shader arrays.
+- Monsters: `Editor/Visuals/CharacterBuilder` bakes move / attack / death clips into mesh frames (`BakedMonster` assets). No skinning
+  at runtime for the crowd. Heroes are prefabs with a generated Animator Controller (idle-run blend, upper-body attack/hit layer, death).
+- `Editor/Visuals/VisualBuilder` generates all materials, textures, meshes and prefabs from the CC0 packs into `Generated/` and
+  collects them in `Resources/Visuals/VisualLibrary`.
+- Two URP pipeline assets and volume profiles (High / Low); `QualityGovernor` drops to Low when FPS stays under 45 for 5 s.
+- No Rigidbody per enemy: one struct array, spatial hash for separation, hits and magnet queries. Pools for projectiles, pickups,
+  effects, damage numbers and minimap dots. The minimap reads the simulation arrays (no second camera).
 
 ## 4. Backend (Unity Cloud Code module `MonsterRush`)
 Same UGS project as Fleet Duel (anonymous Authentication, Cloud Save, Cloud Code, Leaderboards).

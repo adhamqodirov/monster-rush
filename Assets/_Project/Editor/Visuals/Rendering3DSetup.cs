@@ -37,7 +37,8 @@ namespace MonsterRush.Editor
             for (int i = 0; i < QualitySettings.names.Length; i++)
             {
                 QualitySettings.SetQualityLevel(i, false);
-                QualitySettings.renderPipeline = high;
+                // One level holds the Low asset so the build keeps the shader variants the Low preset needs at runtime.
+                QualitySettings.renderPipeline = i == 0 ? low : high;
             }
 
             QualitySettings.SetQualityLevel(current, false);

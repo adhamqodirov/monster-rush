@@ -8,4 +8,5 @@
 - [x] M5 Cloud Code module (deployed), offline sync queue, leaderboard screen
   - [ ] Owner step: create the `best_runs` leaderboard in the Unity dashboard (see README / HANDOFF)
 - [x] M6 Performance measurements, README, INTERVIEW_NOTES, v1.0.0
-- [ ] Measure on a physical phone; real CC0 art/audio; run replay for stronger anti-cheat
+- [x] M7 v1.1.0: 3D visuals (Quaternius CC0), 3 heroes + hero select, minimap, fantasy HUD (docs/AUTOPILOT_3D.md)
+- [ ] Measure on a physical phone; CC0 music/audio; run replay for stronger anti-cheat
