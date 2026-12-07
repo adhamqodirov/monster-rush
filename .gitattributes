@@ -56,3 +56,6 @@
 # Fonts
 *.ttf         filter=lfs diff=lfs merge=lfs -text
 *.otf         filter=lfs diff=lfs merge=lfs -text
+
+# Baked crowd animation meshes (binary serialization)
+Assets/_Project/Generated/Baked/*.asset filter=lfs diff=lfs merge=lfs -text

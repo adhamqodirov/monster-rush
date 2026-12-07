@@ -92,3 +92,10 @@ Desktop.ini
 # MCP screenshots
 /Assets/Screenshots/
 /Assets/Screenshots.meta
+
+# Third-party source archives (downloaded by hand, only the imported subset is committed)
+/AssetsSource/
+
+# Temporary model previews
+/Assets/_Preview/
+/Assets/_Preview.meta

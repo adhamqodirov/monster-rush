@@ -5,7 +5,11 @@
         "MonsterRush.Presentation",
         "Unity.TextMeshPro",
         "MonsterRush.Application",
-        "MonsterRush.Core"
+        "MonsterRush.Core",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "MonsterRush.Infrastructure",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"
