@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: AdhamQodirov
-  productName: Sea Battle
+  productName: Monster Rush
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -147,7 +147,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 1.0.1
+  bundleVersion: 0.1.0
   preloadedAssets:
   - {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   metroInputSource: 0
@@ -171,7 +171,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.adhamqodirov.fleetduel
+    Android: com.adhamqodirov.monsterrush
     Standalone: com.DefaultCompany.2D-URP
   buildNumber:
     Standalone: 0
@@ -179,7 +179,7 @@ PlayerSettings:
     iPhone: 0
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 3
+  AndroidBundleVersionCode: 1
   AndroidMinSdkVersion: 25
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1
@@ -304,7 +304,7 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: fd44a1a381b5040f2a27be69fafc071d, type: 3}
+      m_Icon: {fileID: 2800000, guid: f490498ae9e0e43f5bfb16728d2a5270, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0
@@ -384,43 +384,43 @@ PlayerSettings:
       m_Kind: 0
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: 7813582425e934ea3ae67356e6978d4f, type: 3}
-      - {fileID: 2800000, guid: 24146768c86c0493db829350f5bfb165, type: 3}
+      - {fileID: 2800000, guid: 52cc6aafa99804253bc3a938f2cedbde, type: 3}
+      - {fileID: 2800000, guid: 586276d0f9c9b4b9b9cfc2bae7617471, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: 7813582425e934ea3ae67356e6978d4f, type: 3}
-      - {fileID: 2800000, guid: 24146768c86c0493db829350f5bfb165, type: 3}
+      - {fileID: 2800000, guid: 52cc6aafa99804253bc3a938f2cedbde, type: 3}
+      - {fileID: 2800000, guid: 586276d0f9c9b4b9b9cfc2bae7617471, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: 7813582425e934ea3ae67356e6978d4f, type: 3}
-      - {fileID: 2800000, guid: 24146768c86c0493db829350f5bfb165, type: 3}
+      - {fileID: 2800000, guid: 52cc6aafa99804253bc3a938f2cedbde, type: 3}
+      - {fileID: 2800000, guid: 586276d0f9c9b4b9b9cfc2bae7617471, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: 7813582425e934ea3ae67356e6978d4f, type: 3}
-      - {fileID: 2800000, guid: 24146768c86c0493db829350f5bfb165, type: 3}
+      - {fileID: 2800000, guid: 52cc6aafa99804253bc3a938f2cedbde, type: 3}
+      - {fileID: 2800000, guid: 586276d0f9c9b4b9b9cfc2bae7617471, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: 7813582425e934ea3ae67356e6978d4f, type: 3}
-      - {fileID: 2800000, guid: 24146768c86c0493db829350f5bfb165, type: 3}
+      - {fileID: 2800000, guid: 52cc6aafa99804253bc3a938f2cedbde, type: 3}
+      - {fileID: 2800000, guid: 586276d0f9c9b4b9b9cfc2bae7617471, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: 7813582425e934ea3ae67356e6978d4f, type: 3}
-      - {fileID: 2800000, guid: 24146768c86c0493db829350f5bfb165, type: 3}
+      - {fileID: 2800000, guid: 52cc6aafa99804253bc3a938f2cedbde, type: 3}
+      - {fileID: 2800000, guid: 586276d0f9c9b4b9b9cfc2bae7617471, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2
