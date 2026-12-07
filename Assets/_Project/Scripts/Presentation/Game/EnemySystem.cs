@@ -1,6 +1,7 @@
 using MonsterRush.Application;
 using MonsterRush.Core;
 using MonsterRush.Infrastructure;
+using MonsterRush.Presentation.World;
 using UnityEngine;
 
 namespace MonsterRush.Presentation.Game
@@ -21,13 +22,24 @@ namespace MonsterRush.Presentation.Game
         public int BossIndex;
         public bool Split;
         public Vector2 JumpFrom, JumpTo;
-        public float BaseScale;
-        public SpriteRenderer Sr;
+
+        // View state (cosmetic only).
+        public Vector2 Facing;
+        public float AnimTime, AttackAnim, Lift, Telegraph;
+    }
+
+    /// <summary>A dead monster still playing its death animation before dissolving (visual only).</summary>
+    internal struct Corpse
+    {
+        public bool Alive;
+        public int Def;
+        public Vector2 Pos, Facing;
+        public float Time;
     }
 
     /// <summary>
     /// All enemies live in one struct array and are advanced in a single loop (no Rigidbody, no per-enemy MonoBehaviour).
-    /// Separation, hit queries and contact damage use the spatial hash; views are pooled SpriteRenderers.
+    /// Separation, hit queries and contact damage use the spatial hash; views are instanced draws of baked animation frames.
     /// </summary>
     public sealed class EnemySystem
     {
@@ -37,8 +49,11 @@ namespace MonsterRush.Presentation.Game
         public readonly Enemy[] Items = new Enemy[Capacity];
         public readonly SpatialHash Hash = new SpatialHash(Capacity, 1.6f);
 
+        private const float DissolveSeconds = 0.45f;
+
         private readonly RunContext _ctx;
-        private readonly SpritePool _pool;
+        private readonly Corpse[] _corpses = new Corpse[48];
+        private int _corpseCursor;
         private readonly int[] _free = new int[Capacity];
         private int _freeCount;
         private readonly int[] _neighbours = new int[96];
@@ -50,30 +65,15 @@ namespace MonsterRush.Presentation.Game
         public float BossHp01 => BossIndex >= 0 && Items[BossIndex].Alive ? Items[BossIndex].Hp / Items[BossIndex].MaxHp : 0f;
         public int BossDef => BossIndex >= 0 ? Items[BossIndex].Def : -1;
 
-        public EnemySystem(RunContext ctx, Transform parent)
+        public EnemySystem(RunContext ctx)
         {
             _ctx = ctx;
-            _pool = new SpritePool(parent, "Enemy", 160);
             for (int i = 0; i < Capacity; i++)
             {
                 _free[i] = Capacity - 1 - i;
             }
 
             _freeCount = Capacity;
-        }
-
-        private Sprite SpriteFor(int def)
-        {
-            switch (def)
-            {
-                case DefaultContent.Slime: return GameSprites.Slime;
-                case DefaultContent.Bat: return GameSprites.Bat;
-                case DefaultContent.Golem: return GameSprites.Golem;
-                case DefaultContent.Archer: return GameSprites.Archer;
-                case DefaultContent.Charger: return GameSprites.Charger;
-                case DefaultContent.BossSlime: return GameSprites.Slime;
-                default: return GameSprites.Necromancer;
-            }
         }
 
         // ----- spawning -----
@@ -107,11 +107,12 @@ namespace MonsterRush.Presentation.Game
             e.IsBoss = d.IsBoss;
             e.BossIndex = d.Behavior == EnemyBehavior.BossSlime ? 0 : d.Behavior == EnemyBehavior.BossNecromancer ? 1 : -1;
             e.Split = false;
-            e.BaseScale = d.Radius * 2.5f;
-            e.Sr = _pool.Get(SpriteFor(def), 0);
-            e.Sr.color = d.Behavior == EnemyBehavior.BossSlime ? new Color(0.75f, 1f, 0.55f) : Color.white;
-            e.Sr.transform.position = pos;
-            e.Sr.transform.localScale = Vector3.one * e.BaseScale;
+            Vector2 toHero = _ctx.HeroPos - pos;
+            e.Facing = toHero.sqrMagnitude > 0.001f ? toHero.normalized : Vector2.down;
+            e.AnimTime = Random.value * 2f;
+            e.AttackAnim = 0f;
+            e.Lift = 0f;
+            e.Telegraph = 0f;
             Alive++;
             if (e.IsBoss)
             {
@@ -121,19 +122,17 @@ namespace MonsterRush.Presentation.Game
             return id;
         }
 
-        public void SpawnBoss(int bossNumber)
+        public Vector2 SpawnBoss(int bossNumber)
         {
             float angle = Random.value * Mathf.PI * 2f;
-            Vector2 pos = _ctx.HeroPos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * _ctx.SpawnRadius;
+            Vector2 pos = _ctx.EdgePoint(angle, 1f);
             WaveState w = _ctx.Session.Waves.Evaluate(_ctx.Session.Time);
             Spawn(_ctx.Content.BossEnemyIndex[bossNumber], pos, 1f + 0.25f * bossNumber, w.DamageMult);
+            _ctx.Fx.Ring(pos, 3.5f, 1.2f, new Color(1f, 0.3f, 0.25f, 0.9f), true);
+            return pos;
         }
 
-        private Vector2 RingPoint(float extra = 0f)
-        {
-            float angle = Random.value * Mathf.PI * 2f;
-            return _ctx.HeroPos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (_ctx.SpawnRadius + extra);
-        }
+        private Vector2 RingPoint(float extra = 0f) => _ctx.EdgePoint(Random.value * Mathf.PI * 2f, 1.5f + extra);
 
         private void SpawnWave(float dt)
         {
@@ -211,6 +210,7 @@ namespace MonsterRush.Presentation.Game
                 float flashTint = 0f;
                 bool harmless = false;
                 float yOffset = 0f;
+                int stateBefore = e.State;
 
                 switch (e.Behavior)
                 {
@@ -240,7 +240,8 @@ namespace MonsterRush.Presentation.Game
                             if (e.Timer <= 0f && dist < 11f)
                             {
                                 e.Timer = 2.2f;
-                                _ctx.Projectiles.SpawnHostile(e.Pos, dir * 6.5f, e.Damage, GameSprites.Arrow, 3f);
+                                _ctx.Projectiles.SpawnHostile(e.Pos, dir * 6.5f, e.Damage, ProjectileKind.EnemyArrow, 3f);
+                                PlayAttack(ref e);
                             }
 
                             break;
@@ -255,6 +256,11 @@ namespace MonsterRush.Presentation.Game
                     case EnemyBehavior.BossNecromancer:
                         UpdateNecromancer(ref e, dt, dir, dist, ref move);
                         break;
+                }
+
+                if (e.State != stateBefore && (e.State == 2 || e.Behavior == EnemyBehavior.BossSlime && e.State == 1))
+                {
+                    PlayAttack(ref e);
                 }
 
                 // Separation from neighbours, on alternating frames to halve the cost.
@@ -291,44 +297,128 @@ namespace MonsterRush.Presentation.Game
                     if (_ctx.Session.TryDamageHero(e.Damage))
                     {
                         OnHeroHurt(e.Damage, e.Pos);
+                        PlayAttack(ref e);
                     }
                 }
 
-                // View.
-                Transform t = e.Sr.transform;
-                float bob = 1f + Mathf.Sin(time * 11f + e.Phase) * 0.07f;
-                t.position = new Vector3(e.Pos.x, e.Pos.y + yOffset, 0f);
-                t.localScale = new Vector3(e.BaseScale / bob, e.BaseScale * bob, 1f);
-                if (Mathf.Abs(move.x) > 0.05f)
-                {
-                    e.Sr.flipX = move.x < 0f;
-                }
-
-                e.Sr.sortingOrder = -Mathf.RoundToInt(e.Pos.y * 10f);
+                // View state only; the drawing happens in Draw().
+                Vector2 look = e.Behavior == EnemyBehavior.Archer || e.IsBoss || move.sqrMagnitude < 0.01f ? dir : move.normalized;
+                e.Facing = Vector2.Lerp(e.Facing, look, Mathf.Min(1f, 10f * dt));
+                e.Lift = yOffset;
+                e.Telegraph = flashTint;
+                e.AnimTime += dt * (e.State == 2 && e.Behavior == EnemyBehavior.Charger ? 2.5f : 1f);
+                e.AttackAnim = Mathf.Max(0f, e.AttackAnim - dt);
                 if (e.Flash > 0f)
                 {
                     e.Flash -= dt;
-                    e.Sr.color = Color.Lerp(BaseColor(e), new Color(1f, 0.25f, 0.25f), 0.85f * Mathf.Clamp01(e.Flash / 0.12f));
-                }
-                else if (flashTint > 0f)
-                {
-                    e.Sr.color = Color.Lerp(BaseColor(e), new Color(1f, 0.2f, 0.2f), flashTint);
-                }
-                else
-                {
-                    e.Sr.color = BaseColor(e);
                 }
             }
         }
 
-        private static Color BaseColor(in Enemy e) =>
-            e.Behavior == EnemyBehavior.BossSlime ? new Color(0.75f, 1f, 0.55f) : Color.white;
+        private void PlayAttack(ref Enemy e)
+        {
+            if (e.AttackAnim <= 0f)
+            {
+                e.AttackAnim = _ctx.Library.Monsters[e.Def].AttackDuration;
+            }
+        }
+
+        // ----- view -----
+
+        /// <summary>Advances death animations (runs during hit-stop and on the victory screen too).</summary>
+        public void UpdateCorpses(float dt)
+        {
+            for (int i = 0; i < _corpses.Length; i++)
+            {
+                if (_corpses[i].Alive)
+                {
+                    _corpses[i].Time += dt;
+                    if (_corpses[i].Time >= _ctx.Library.Monsters[_corpses[i].Def].DeathDuration + DissolveSeconds)
+                    {
+                        _corpses[i].Alive = false;
+                    }
+                }
+            }
+        }
+
+        private void AddCorpse(in Enemy e)
+        {
+            _corpseCursor = (_corpseCursor + 1) % _corpses.Length;
+            _corpses[_corpseCursor] = new Corpse { Alive = true, Def = e.Def, Pos = e.Pos, Facing = e.Facing };
+        }
+
+        public void Draw(WorldRenderer renderer)
+        {
+            VisualLibrary lib = _ctx.Library;
+            bool low = _ctx.Stage.Low;
+            float time = _ctx.Time;
+            for (int i = 0; i < Capacity; i++)
+            {
+                ref Enemy e = ref Items[i];
+                if (!e.Alive || !_ctx.IsVisible(e.Pos, 3f))
+                {
+                    continue;
+                }
+
+                BakedMonster m = lib.Monsters[e.Def];
+                Mesh mesh = e.AttackAnim > 0f
+                    ? Frame(m.Attack, 1f - e.AttackAnim / m.AttackDuration, false)
+                    : Frame(m.Move, e.AnimTime / m.MoveDuration, true);
+
+                // Hit: a bright flash and a small pop. Charger wind-up: pulsing red glow.
+                float hit = e.Flash > 0f ? Mathf.Clamp01(e.Flash / 0.12f) : 0f;
+                var flash = new Vector4(1.5f * hit + 1.8f * e.Telegraph, 1.2f * hit + 0.1f * e.Telegraph, 1.0f * hit, 0f);
+                float pop = 1f + 0.14f * hit;
+                var position = new Vector3(e.Pos.x, m.Hover + e.Lift + (m.Hover > 0f ? Mathf.Sin(time * 5f + e.Phase) * 0.12f : 0f), e.Pos.y);
+                Matrix4x4 matrix = Matrix4x4.TRS(position, RunContext.Face(e.Facing), new Vector3(pop, 2f - pop, pop));
+                renderer.Add(mesh, 0, lib.MonsterMaterial, matrix, m.Tint, flash, e.IsBoss && !low);
+
+                var ground = new Vector3(e.Pos.x, 0.025f, e.Pos.y);
+                if (!e.IsBoss || low)
+                {
+                    float size = e.Radius * 2.6f * (1f - Mathf.Clamp01(e.Lift / 5f));
+                    renderer.AddFx(lib.FlatQuad, lib.Shadow, Matrix4x4.TRS(ground, Quaternion.identity, Vector3.one * size), Color.white);
+                }
+
+                if (e.IsBoss)
+                {
+                    // Glowing aura so a boss reads at a glance.
+                    Color aura = e.BossIndex == 0 ? new Color(0.5f, 2.4f, 0.4f, 0.9f) : new Color(1.7f, 0.4f, 2.6f, 0.9f);
+                    float pulse = 1f + Mathf.Sin(time * 4f) * 0.07f;
+                    ground.y = 0.05f;
+                    renderer.AddFx(lib.FlatQuad, lib.Ring, Matrix4x4.TRS(ground, Quaternion.Euler(0f, time * 40f, 0f), Vector3.one * e.Radius * 3.4f * pulse), aura);
+                    aura.a = 0.35f;
+                    renderer.AddFx(lib.FlatQuad, lib.Glow, Matrix4x4.TRS(ground, Quaternion.identity, Vector3.one * e.Radius * 4.5f * pulse), aura);
+                }
+            }
+
+            for (int i = 0; i < _corpses.Length; i++)
+            {
+                ref Corpse c = ref _corpses[i];
+                if (!c.Alive)
+                {
+                    continue;
+                }
+
+                BakedMonster m = lib.Monsters[c.Def];
+                float dissolve = Mathf.Clamp01((c.Time - m.DeathDuration) / DissolveSeconds);
+                float fall = m.Hover * (1f - Mathf.Clamp01(c.Time / m.DeathDuration));
+                Matrix4x4 matrix = Matrix4x4.TRS(new Vector3(c.Pos.x, fall, c.Pos.y), RunContext.Face(c.Facing), Vector3.one);
+                renderer.Add(Frame(m.Death, c.Time / m.DeathDuration, false), 0, lib.MonsterMaterial, matrix, m.Tint, new Vector4(0f, 0f, 0f, dissolve * 0.99f));
+            }
+        }
+
+        private static Mesh Frame(Mesh[] frames, float t, bool loop)
+        {
+            t = loop ? t - Mathf.Floor(t) : Mathf.Clamp01(t);
+            return frames[Mathf.Min(frames.Length - 1, (int)(t * frames.Length))];
+        }
 
         private void OnHeroHurt(float damage, Vector2 from)
         {
             _ctx.Fx.DamageNumber(_ctx.HeroPos, Mathf.RoundToInt(Mathf.Max(1f, damage - _ctx.Session.Stats.Get(StatKind.Armor))), false, true);
             _ctx.Fx.AddTrauma(0.35f);
-            _ctx.Fx.Burst(_ctx.HeroPos, 8, new Color(1f, 0.3f, 0.3f), 4f, 0.4f, 0.35f);
+            _ctx.Fx.Burst(_ctx.HeroPos, 8, new Color(1f, 0.25f, 0.2f), 4f, 0.4f, 0.35f);
             _ctx.Haptic(SoundId.Hurt, HapticStrength.Medium);
         }
 
@@ -442,6 +532,7 @@ namespace MonsterRush.Presentation.Game
             if (e.Timer <= 0f)
             {
                 e.Timer = 7f;
+                PlayAttack(ref e);
                 SpawnAround(_ctx.Rng.NextInt(2) == 0 ? DefaultContent.Slime : DefaultContent.Bat, e.Pos, 5, 1.4f);
                 _ctx.Fx.Ring(e.Pos, 3f, 0.5f, new Color(0.7f, 0.3f, 1f, 0.9f));
                 _ctx.Sound(SoundId.BossAlarm, 0.5f, 1.3f);
@@ -456,7 +547,7 @@ namespace MonsterRush.Presentation.Game
                 for (int i = 0; i < n; i++)
                 {
                     float a = offset + i * Mathf.PI * 2f / n;
-                    _ctx.Projectiles.SpawnHostile(e.Pos, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 4.2f, e.Damage * 0.6f, GameSprites.Orb, 6f);
+                    _ctx.Projectiles.SpawnHostile(e.Pos, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 4.2f, e.Damage * 0.6f, ProjectileKind.EnemyOrb, 6f);
                 }
             }
         }
@@ -508,8 +599,7 @@ namespace MonsterRush.Presentation.Game
             ref Enemy e = ref Items[id];
             EnemyDef def = _ctx.Content.Enemies[e.Def];
             int bossNumber = -1;
-            Color puff = e.Behavior == EnemyBehavior.ZigZag ? new Color(0.7f, 0.4f, 1f) : e.Behavior == EnemyBehavior.Charger ? new Color(1f, 0.4f, 0.3f)
-                : e.Behavior == EnemyBehavior.Tank || e.Behavior == EnemyBehavior.Archer ? new Color(0.85f, 0.85f, 0.9f) : new Color(0.5f, 1f, 0.6f);
+            Color puff = _ctx.Library.Monsters[e.Def].Puff;
             _ctx.Fx.Burst(e.Pos, e.IsBoss ? 40 : 9, puff, e.IsBoss ? 9f : 4.5f, e.IsBoss ? 0.9f : 0.45f, e.IsBoss ? 0.9f : 0.4f);
             _ctx.Sound(SoundId.EnemyDie, e.IsBoss ? 1f : 0.5f, e.IsBoss ? 0.6f : 0.9f + Random.value * 0.3f);
 
@@ -555,6 +645,8 @@ namespace MonsterRush.Presentation.Game
                 }
             }
 
+            AddCorpse(e);
+
             // Release first: registering a boss kill can end the run, which clears every enemy (including this one).
             Release(id);
             _ctx.Session.RegisterKill();
@@ -573,8 +665,6 @@ namespace MonsterRush.Presentation.Game
             }
 
             e.Alive = false;
-            _pool.Release(e.Sr);
-            e.Sr = null;
             _free[_freeCount++] = id;
             Alive--;
         }

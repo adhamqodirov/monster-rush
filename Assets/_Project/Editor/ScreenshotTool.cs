@@ -1,55 +1,98 @@
 using System.IO;
+using MonsterRush.Presentation;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace MonsterRush.Editor
 {
     /// <summary>
-    /// Captures the whole game (world + UI) into a portrait PNG without depending on the Game view's size or focus:
-    /// the overlay canvas is temporarily rendered by the main camera into an offscreen RenderTexture.
-    /// Used for the README screenshots (called through MCP execute_code).
+    /// Portrait screenshots (world + UI) independent of the Game view's size, for the README (called through MCP execute_code).
+    /// <see cref="Begin"/> redirects the main camera into an offscreen texture and moves the canvas onto an overlay camera, so
+    /// the game keeps running at 1080×2400; <see cref="Save"/> writes the latest frame; <see cref="End"/> restores everything.
     /// </summary>
     public static class ScreenshotTool
     {
-        public static string Capture(string path, int width = 1080, int height = 2400)
+        private static RenderTexture _target;
+        private static Camera _uiCamera;
+        private static Canvas _canvas;
+
+        public static string Begin(int width = 1080, int height = 2400)
         {
+            End();
             Camera camera = Camera.main;
-            if (camera == null)
+            var app = Object.FindFirstObjectByType<App>();
+            if (camera == null || app == null)
             {
-                return "no camera";
+                return "not in play mode";
             }
 
-            Canvas canvas = Object.FindFirstObjectByType<Canvas>();
-            RenderMode oldMode = canvas.renderMode;
-            Camera oldCamera = canvas.worldCamera;
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            RenderTexture previous = RenderTexture.active;
-            try
+            _canvas = app.Canvas;
+            _target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            camera.targetTexture = _target;
+
+            _uiCamera = new GameObject("ScreenshotUiCamera").AddComponent<Camera>();
+            // Runtime-built UI objects sit on mixed layers; the camera is far below the world, so it only sees the canvas.
+            _uiCamera.cullingMask = ~0;
+            _uiCamera.orthographic = true;
+            _uiCamera.targetTexture = _target; // the canvas sizes itself from its camera's pixel rect
+            _uiCamera.transform.position = new Vector3(0f, -500f, 0f);
+            UniversalAdditionalCameraData ui = _uiCamera.GetUniversalAdditionalCameraData();
+            ui.renderType = CameraRenderType.Overlay;
+            ui.renderPostProcessing = false;
+            camera.GetUniversalAdditionalCameraData().cameraStack.Add(_uiCamera);
+
+            _canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            _canvas.worldCamera = _uiCamera;
+            _canvas.planeDistance = 5f;
+            return "ready";
+        }
+
+        public static string Save(string path)
+        {
+            if (_target == null)
             {
-                canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = camera;
-                canvas.planeDistance = 1f;
-                canvas.sortingOrder = 5000;
-                camera.targetTexture = rt;
-                Canvas.ForceUpdateCanvases();
-                camera.Render();
-                RenderTexture.active = rt;
-                var texture = new Texture2D(width, height, TextureFormat.RGB24, false);
-                texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                texture.Apply();
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllBytes(path, texture.EncodeToPNG());
-                Object.DestroyImmediate(texture);
-                return "saved " + path;
+                return "call Begin first";
             }
-            finally
+
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = _target;
+            var texture = new Texture2D(_target.width, _target.height, TextureFormat.RGB24, false);
+            texture.ReadPixels(new Rect(0, 0, _target.width, _target.height), 0, 0);
+            texture.Apply();
+            RenderTexture.active = previous;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            return "saved " + path;
+        }
+
+        public static void End()
+        {
+            if (_target == null)
+            {
+                return;
+            }
+
+            Camera camera = Camera.main;
+            if (camera != null)
             {
                 camera.targetTexture = null;
-                RenderTexture.active = previous;
-                canvas.renderMode = oldMode;
-                canvas.worldCamera = oldCamera;
-                rt.Release();
-                Object.DestroyImmediate(rt);
+                camera.GetUniversalAdditionalCameraData().cameraStack.Remove(_uiCamera);
             }
+
+            if (_canvas != null)
+            {
+                _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            }
+
+            if (_uiCamera != null)
+            {
+                Object.DestroyImmediate(_uiCamera.gameObject);
+            }
+
+            _target.Release();
+            Object.DestroyImmediate(_target);
+            _target = null;
         }
     }
 }

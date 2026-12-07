@@ -9,7 +9,7 @@ namespace MonsterRush.Editor
     /// two bone weights, looping locomotion clips and ASTC textures on Android.</summary>
     public sealed class QuaterniusPostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         private bool Ours => assetPath.StartsWith(QuaterniusImporter.Root, StringComparison.Ordinal);
 
@@ -24,10 +24,11 @@ namespace MonsterRush.Editor
             }
 
             var importer = (ModelImporter)assetImporter;
-            // Props keep their (embedded) material names so the builder can pick the right trim texture per submesh.
-            importer.materialImportMode = assetPath.StartsWith(QuaterniusImporter.Props, StringComparison.Ordinal)
-                ? ModelImporterMaterialImportMode.ImportViaMaterialDescription
-                : ModelImporterMaterialImportMode.None;
+            // Props and nature keep their (embedded) material names so the builder can pick the right texture per submesh.
+            // Characters use one texture each and need none. Embedded materials never reach the build.
+            importer.materialImportMode = IsCharacter
+                ? ModelImporterMaterialImportMode.None
+                : ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             importer.importCameras = false;
             importer.importLights = false;
             importer.importBlendShapes = false;

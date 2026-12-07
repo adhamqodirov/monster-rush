@@ -1,6 +1,5 @@
 using MonsterRush.Application;
 using MonsterRush.Core;
-using MonsterRush.Presentation.Game;
 using MonsterRush.Presentation.UI;
 using TMPro;
 using UnityEngine;
@@ -23,8 +22,7 @@ namespace MonsterRush.Presentation.Screens
             TextMeshProUGUI hint = Ui.Text("Hint", Root, "", 34f, Palette.TextDim, TextAlignmentOptions.Center).Localize("shop.hint");
             hint.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -230f), new Vector2(900f, 50f), new Vector2(0.5f, 0.5f));
 
-            GameSprites.Build();
-            Image coin = Ui.Image("Coin", Root, GameSprites.Coin, Color.white);
+            Image coin = Ui.Image("Coin", Root, Icons.Coin, Color.white);
             coin.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(-70f, -320f), new Vector2(80f, 80f), new Vector2(0.5f, 0.5f));
             _gold = Ui.Text("Gold", Root, "0", 70f, Palette.Gold, TextAlignmentOptions.Left, bold: true);
             _gold.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(-20f, -320f), new Vector2(400f, 90f), new Vector2(0f, 0.5f));
@@ -84,7 +82,7 @@ namespace MonsterRush.Presentation.Screens
             int cost = maxed ? 0 : MetaRules.Cost(def, level);
             bool affordable = !maxed && profile.Gold >= cost;
 
-            Image row = Ui.Panel("Row", _rows, Palette.Panel.WithAlpha(0.95f), 36f);
+            Image row = Ui.Image("Row", _rows, Fantasy.Panel, Color.white);
             row.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -index * 215f), new Vector2(960f, 195f), new Vector2(0.5f, 1f));
 
             TextMeshProUGUI name = Ui.Text("Name", row.rectTransform, Loc.T(def.NameKey), 46f, Palette.Sand, TextAlignmentOptions.Left, bold: true);

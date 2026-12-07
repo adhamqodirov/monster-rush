@@ -6,44 +6,37 @@ using UnityEngine.UI;
 
 namespace MonsterRush.Presentation.Screens
 {
+    /// <summary>Title and buttons over the live 3D diorama (the chosen hero in the forest).</summary>
     public sealed class MenuScreen : ScreenBase
     {
         public void Build()
         {
             RectTransform logo = Ui.Rect("Logo", Root);
-            logo.Place(new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(900f, 560f), new Vector2(0.5f, 1f));
-            BuildEmblem(logo);
+            logo.Place(new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1000f, 300f), new Vector2(0.5f, 1f));
 
-            TextMeshProUGUI title = Ui.Text("Title", logo, "", 118f, Palette.Sand, TextAlignmentOptions.Center, bold: true).Localize("menu.title");
-            title.characterSpacing = 4f;
+            TextMeshProUGUI title = Ui.Text("Title", logo, "", 132f, Palette.Gold, TextAlignmentOptions.Center, bold: true).Localize("menu.title");
+            title.characterSpacing = 3f;
             title.enableAutoSizing = true;
-            title.fontSizeMax = 118f;
+            title.fontSizeMax = 132f;
             title.fontSizeMin = 60f;
-            title.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 92f), new Vector2(900f, 150f), new Vector2(0.5f, 0.5f));
+            title.outlineWidth = 0.22f;
+            title.outlineColor = new Color32(60, 28, 6, 255);
+            title.enableVertexGradient = true;
+            title.colorGradient = new VertexGradient(Color.white, Color.white, new Color(1f, 0.72f, 0.4f), new Color(1f, 0.72f, 0.4f));
+            title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(980f, 170f), new Vector2(0.5f, 0.5f));
 
-            TextMeshProUGUI subtitle = Ui.Text("Subtitle", logo, "", 38f, Palette.Teal, TextAlignmentOptions.Center, bold: true).Localize("menu.subtitle");
-            subtitle.characterSpacing = 10f;
-            subtitle.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(900f, 60f), new Vector2(0.5f, 0.5f));
-
-            // Gentle bob so the menu feels alive.
-            Vector2 logoBase = logo.anchoredPosition;
-            TweenRunner.Run(1e6f, t => logo.anchoredPosition = logoBase + new Vector2(0f, Mathf.Sin(Time.time * 1.4f) * 8f), Ease.Linear, null, logo);
+            TextMeshProUGUI subtitle = Ui.Text("Subtitle", logo, "", 40f, Palette.Sand, TextAlignmentOptions.Center, bold: true).Localize("menu.subtitle");
+            subtitle.characterSpacing = 12f;
+            subtitle.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(980f, 60f), new Vector2(0.5f, 0.5f));
 
             RectTransform buttons = Ui.Rect("Buttons", Root);
-            buttons.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(780f, 900f), new Vector2(0.5f, 0.5f));
-            var layout = buttons.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 34f;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
+            buttons.Place(new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(780f, 520f), new Vector2(0.5f, 0f));
 
-            Ui.Button("Play", buttons, "", ButtonStyle.Primary, new Vector2(760f, 160f), () => App.StartRun(), 54f).Localize("menu.play");
-            Ui.Button("Upgrades", buttons, "", ButtonStyle.Secondary, new Vector2(760f, 120f), () => App.ShowScreen<ShopScreen>(x => x.Build())).Localize("menu.upgrades");
-            Ui.Button("Leaderboard", buttons, "", ButtonStyle.Secondary, new Vector2(760f, 120f), () => App.ShowScreen<LeaderboardScreen>(x => x.Build())).Localize("menu.leaderboard");
-            Ui.Button("Settings", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
-                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1320f), p => p.Build())).Localize("menu.settings");
+            Add(buttons, "Play", ButtonStyle.Primary, new Vector2(0f, 400f), new Vector2(760f, 170f), () => App.ShowHeroSelect(), 66f).Localize("menu.play");
+            Add(buttons, "Upgrades", ButtonStyle.Secondary, new Vector2(-195f, 235f), new Vector2(370f, 125f), () => App.ShowShop(), 38f).Localize("menu.upgrades");
+            Add(buttons, "Leaderboard", ButtonStyle.Secondary, new Vector2(195f, 235f), new Vector2(370f, 125f), () => App.ShowLeaderboard(), 38f).Localize("menu.leaderboard");
+            Add(buttons, "Settings", ButtonStyle.Ghost, new Vector2(0f, 90f), new Vector2(760f, 115f),
+                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1460f), p => p.Build()), 40f).Localize("menu.settings");
 
             BuildLanguageButton();
 
@@ -55,36 +48,29 @@ namespace MonsterRush.Presentation.Screens
                 child.TweenScale(1f, 0.4f, Ease.OutBack, null, 0.08f + i * 0.06f);
             }
 
-            TextMeshProUGUI version = Ui.Text("Version", Root, "v" + UnityEngine.Application.version, 26f, Palette.TextDim.WithAlpha(0.6f));
+            TextMeshProUGUI version = Ui.Text("Version", Root, "v" + UnityEngine.Application.version, 26f, Palette.TextDim.WithAlpha(0.7f));
             version.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(400f, 40f));
         }
 
-        private static void BuildEmblem(RectTransform logo)
+        private static Button Add(RectTransform parent, string name, ButtonStyle style, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction onClick, float font)
         {
-            RectTransform emblem = Ui.Rect("Emblem", logo);
-            emblem.Place(new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(380f, 380f), new Vector2(0.5f, 1f));
-
-            Image glow = Ui.Image("Glow", emblem, Sprites.SoftCircle, Palette.Teal.WithAlpha(0.3f));
-            glow.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 560f));
-            Image hero = Ui.Image("Hero", emblem, HeroArt.Hero, Color.white);
-            hero.rectTransform.Stretch();
-
-            // A gentle pulse keeps the emblem alive.
-            TweenRunner.Run(1e6f, t => emblem.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 1.6f) * 0.015f), Ease.Linear, null, emblem);
+            Button button = Ui.Button(name, parent, "", style, size, onClick, font);
+            button.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0f), position, size, new Vector2(0.5f, 0.5f));
+            return button;
         }
 
         private void BuildLanguageButton()
         {
-            Button button = Ui.Button("Language", Root, string.Empty, ButtonStyle.Ghost, new Vector2(190f, 96f), App.ToggleLanguage, 40f);
-            button.GetComponent<RectTransform>().Place(new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(190f, 96f), new Vector2(1f, 1f));
+            Button button = Ui.Button("Language", Root, string.Empty, ButtonStyle.Ghost, new Vector2(200f, 96f), App.ToggleLanguage, 38f);
+            button.GetComponent<RectTransform>().Place(new Vector2(1f, 1f), new Vector2(-32f, -32f), new Vector2(200f, 96f), new Vector2(1f, 1f));
             button.GetComponentInChildren<TextMeshProUGUI>().Localize(LanguageLabel);
         }
 
         internal static string LanguageLabel()
         {
             return Loc.Current == Language.Russian
-                ? "<color=#2EC4B6>RU</color> | EN"
-                : "RU | <color=#2EC4B6>EN</color>";
+                ? "<color=#FFCB52>RU</color> | EN"
+                : "RU | <color=#FFCB52>EN</color>";
         }
 
         public override void OnBack()

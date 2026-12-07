@@ -21,7 +21,7 @@ namespace MonsterRush.Presentation.Screens
             title.transform.localScale = Vector3.one * 0.5f;
             title.transform.TweenScale(1f, 0.5f, Ease.OutBack);
 
-            Image panel = Ui.Panel("Stats", Root, Palette.Panel.WithAlpha(0.92f), 44f);
+            Image panel = Ui.Image("Stats", Root, Fantasy.Panel, Color.white);
             panel.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(880f, 760f), new Vector2(0.5f, 0.5f));
 
             int seconds = Mathf.FloorToInt(summary.DurationSeconds);
@@ -30,6 +30,9 @@ namespace MonsterRush.Presentation.Screens
             Row(panel.rectTransform, 2, "result.level", summary.Level.ToString(), Palette.Sand);
             Row(panel.rectTransform, 3, "result.gold", "+" + summary.Gold, Palette.Gold);
             Row(panel.rectTransform, 4, "result.best", best.ToString("N0"), Palette.Teal);
+            TextMeshProUGUI hero = Ui.Text("Hero", Root, "", 44f, Palette.TextDim, TextAlignmentOptions.Center, bold: true)
+                .Localize(App.Services.Content.HeroOrDefault(summary.HeroId).NameKey);
+            hero.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -365f), new Vector2(700f, 60f), new Vector2(0.5f, 0.5f));
 
             if (newBest)
             {

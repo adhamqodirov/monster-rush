@@ -14,6 +14,7 @@ namespace MonsterRush.Presentation.UI
         private static Sprite _softCircle;
         private static Sprite _cross;
         private static Sprite _background;
+        private static Sprite _fade;
         private static Sprite _flame;
         private static readonly System.Collections.Generic.Dictionary<int, Sprite> GridLineSprites = new System.Collections.Generic.Dictionary<int, Sprite>();
 
@@ -29,6 +30,13 @@ namespace MonsterRush.Presentation.UI
         {
             float d = Distance(x, y, 64, 64);
             return Mathf.Clamp01(Mathf.Min(63.5f - d, d - 51.5f) + 0.5f);
+        }, 0);
+
+        /// <summary>Opaque at the bottom, clear at the top (screen shading).</summary>
+        public static Sprite Fade => _fade ? _fade : _fade = Build("fade", 4, 64, (x, y) =>
+        {
+            float t = 1f - y / 63f;
+            return t * t * (3f - 2f * t);
         }, 0);
 
         /// <summary>Radial glow used for particles, flashes and fire.</summary>

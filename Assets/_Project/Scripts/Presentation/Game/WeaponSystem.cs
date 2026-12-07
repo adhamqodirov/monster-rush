@@ -1,5 +1,6 @@
 using MonsterRush.Core;
 using MonsterRush.Infrastructure;
+using MonsterRush.Presentation.World;
 using UnityEngine;
 
 namespace MonsterRush.Presentation.Game
@@ -10,34 +11,15 @@ namespace MonsterRush.Presentation.Game
         private const int MaxAxes = 5;
 
         private readonly RunContext _ctx;
-        private readonly SpriteRenderer[] _axes = new SpriteRenderer[MaxAxes];
-        private readonly SpriteRenderer _auraSprite;
+        private readonly Vector2[] _axePositions = new Vector2[MaxAxes];
         private readonly int[] _candidates = new int[96];
         private readonly int[] _struck = new int[8];
-        private float _boltTimer, _lightningTimer, _auraTimer, _axeAngle;
+        private float _boltTimer, _arrowTimer, _lightningTimer, _auraTimer, _axeAngle, _auraRadius;
+        private int _axeCount;
 
-        public WeaponSystem(RunContext ctx, Transform parent)
+        public WeaponSystem(RunContext ctx)
         {
             _ctx = ctx;
-            for (int i = 0; i < MaxAxes; i++)
-            {
-                SpriteRenderer sr = new GameObject("Axe").AddComponent<SpriteRenderer>();
-                sr.transform.SetParent(parent, false);
-                sr.sharedMaterial = GameSprites.Material;
-                sr.sprite = GameSprites.Axe;
-                sr.sortingOrder = 2500;
-                sr.transform.localScale = Vector3.one * 1.3f;
-                sr.gameObject.SetActive(false);
-                _axes[i] = sr;
-            }
-
-            _auraSprite = new GameObject("Aura").AddComponent<SpriteRenderer>();
-            _auraSprite.transform.SetParent(parent, false);
-            _auraSprite.sharedMaterial = GameSprites.Material;
-            _auraSprite.sprite = GameSprites.Ring;
-            _auraSprite.sortingOrder = -9500;
-            _auraSprite.color = new Color(1f, 0.95f, 0.6f, 0.35f);
-            _auraSprite.gameObject.SetActive(false);
         }
 
         private WeaponLevelDef Level(string id)
@@ -56,6 +38,7 @@ namespace MonsterRush.Presentation.Game
         {
             float cooldownScale = _ctx.Session.Stats.CooldownScale;
             UpdateBolt(dt, cooldownScale);
+            UpdateArrow(dt, cooldownScale);
             UpdateAxes(dt);
             UpdateLightning(dt, cooldownScale);
             UpdateAura(dt, cooldownScale);
@@ -111,7 +94,46 @@ namespace MonsterRush.Presentation.Game
             }
 
             _ctx.Sound(SoundId.Shoot, 0.35f, 0.95f + Random.value * 0.15f);
+            _ctx.WeaponFired?.Invoke(_ctx.Enemies.Items[first].Pos - origin);
             _boltTimer = w.Cooldown * cooldownScale;
+        }
+
+        // ----- Piercing Arrow -----
+
+        private void UpdateArrow(float dt, float cooldownScale)
+        {
+            WeaponLevelDef w = Level("piercing_arrow");
+            if (w == null)
+            {
+                return;
+            }
+
+            _arrowTimer -= dt;
+            if (_arrowTimer > 0f)
+            {
+                return;
+            }
+
+            Vector2 origin = _ctx.HeroPos;
+            int target = _ctx.Enemies.Nearest(origin, 11f);
+            if (target < 0)
+            {
+                _arrowTimer = 0.1f;
+                return;
+            }
+
+            Vector2 aim = _ctx.Enemies.Items[target].Pos - origin;
+            for (int i = 0; i < w.Count; i++)
+            {
+                // A narrow fan centred on the target.
+                float angle = (i - (w.Count - 1) * 0.5f) * 9f;
+                Vector2 dir = Quaternion.Euler(0f, 0f, angle) * aim;
+                _ctx.Projectiles.SpawnArrow(origin, dir, w.Speed, w.Damage, w.Pierce);
+            }
+
+            _ctx.Sound(SoundId.Shoot, 0.4f, 1.35f + Random.value * 0.15f);
+            _ctx.WeaponFired?.Invoke(aim);
+            _arrowTimer = w.Cooldown * cooldownScale;
         }
 
         // ----- Orbiting Axes -----
@@ -119,11 +141,7 @@ namespace MonsterRush.Presentation.Game
         private void UpdateAxes(float dt)
         {
             WeaponLevelDef w = Level("axes");
-            for (int i = 0; i < MaxAxes; i++)
-            {
-                _axes[i].gameObject.SetActive(w != null && i < w.Count);
-            }
-
+            _axeCount = w != null ? Mathf.Min(w.Count, MaxAxes) : 0;
             if (w == null)
             {
                 return;
@@ -132,13 +150,11 @@ namespace MonsterRush.Presentation.Game
             _axeAngle += w.Speed * dt;
             float radius = w.Area;
             EnemySystem enemies = _ctx.Enemies;
-            for (int i = 0; i < w.Count; i++)
+            for (int i = 0; i < _axeCount; i++)
             {
                 float a = (_axeAngle + i * 360f / w.Count) * Mathf.Deg2Rad;
-                Vector2 pos = _ctx.HeroPos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius + Vector2.up * 0.3f;
-                Transform t = _axes[i].transform;
-                t.position = pos;
-                t.rotation = Quaternion.Euler(0f, 0f, _axeAngle * 3f);
+                Vector2 pos = _ctx.HeroPos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                _axePositions[i] = pos;
 
                 int n = enemies.Hash.Query(pos, 1.4f, _candidates);
                 for (int k = 0; k < n; k++)
@@ -194,7 +210,8 @@ namespace MonsterRush.Presentation.Game
                 Vector2 at = enemies.Items[target].Pos;
                 Vector2 from = at + Vector2.up * 8f;
                 float damage = w.Damage;
-                _ctx.Fx.Beam(from, at, 0.22f, new Color(0.7f, 0.9f, 1f, 1f), 0.18f);
+                _ctx.Fx.Beam(Stage.ToWorld(at, 9f), Stage.ToWorld(at, 0.3f), 0.42f, new Color(0.55f, 0.8f, 1f), 0.2f);
+                _ctx.WeaponFired?.Invoke(at - _ctx.HeroPos);
                 Zap(target, damage, from);
                 for (int c = 0; c < w.Chains && struckCount < _struck.Length; c++)
                 {
@@ -205,7 +222,7 @@ namespace MonsterRush.Presentation.Game
                     }
 
                     Vector2 nextPos = enemies.Items[next].Pos;
-                    _ctx.Fx.Beam(at, nextPos, 0.14f, new Color(0.6f, 0.85f, 1f, 1f), 0.16f);
+                    _ctx.Fx.Beam(Stage.ToWorld(at, 0.7f), Stage.ToWorld(nextPos, 0.7f), 0.26f, new Color(0.5f, 0.75f, 1f), 0.18f);
                     damage *= 0.85f;
                     _struck[struckCount++] = next;
                     Zap(next, damage, at);
@@ -225,7 +242,7 @@ namespace MonsterRush.Presentation.Game
         {
             DamageResult r = _ctx.RollDamage(damage);
             Vector2 pos = _ctx.Enemies.Items[id].Pos;
-            _ctx.Fx.Burst(pos, 5, new Color(0.7f, 0.9f, 1f), 4f, 0.3f, 0.25f, GameSprites.Square);
+            _ctx.Fx.Burst(pos, 5, new Color(0.6f, 0.85f, 1f), 4f, 0.3f, 0.25f, true);
             _ctx.Enemies.Hit(id, r.Amount, r.IsCrit, from, 2f);
         }
 
@@ -237,7 +254,7 @@ namespace MonsterRush.Presentation.Game
             for (int i = 0; i < EnemySystem.Capacity; i++)
             {
                 ref Enemy e = ref enemies.Items[i];
-                if (!e.Alive || Mathf.Abs(e.Pos.x - _ctx.HeroPos.x) > _ctx.CamHalfWidth || Mathf.Abs(e.Pos.y - _ctx.HeroPos.y) > _ctx.CamHalfHeight)
+                if (!e.Alive || !_ctx.IsVisible(e.Pos, -0.5f))
                 {
                     continue;
                 }
@@ -257,17 +274,11 @@ namespace MonsterRush.Presentation.Game
         private void UpdateAura(float dt, float cooldownScale)
         {
             WeaponLevelDef w = Level("aura");
-            _auraSprite.gameObject.SetActive(w != null);
+            _auraRadius = w != null ? w.Area : 0f;
             if (w == null)
             {
                 return;
             }
-
-            float diameter = w.Area * 2f;
-            Transform t = _auraSprite.transform;
-            t.position = _ctx.HeroPos;
-            t.localScale = Vector3.one * (diameter / 4f);
-            t.rotation = Quaternion.Euler(0f, 0f, _ctx.Time * 20f);
 
             _auraTimer -= dt;
             if (_auraTimer > 0f)
@@ -305,14 +316,32 @@ namespace MonsterRush.Presentation.Game
             }
         }
 
-        public void Hide()
+        public void Draw(WorldRenderer renderer)
         {
-            for (int i = 0; i < MaxAxes; i++)
+            VisualLibrary lib = _ctx.Library;
+            float time = _ctx.Time;
+            Quaternion face = _ctx.Camera.transform.rotation;
+            for (int i = 0; i < _axeCount; i++)
             {
-                _axes[i].gameObject.SetActive(false);
+                var position = new Vector3(_axePositions[i].x, 0.8f, _axePositions[i].y);
+                Quaternion spin = Quaternion.Euler(0f, _axeAngle * 4f, 0f) * Quaternion.Euler(90f, 0f, 0f);
+                renderer.Add(lib.Axe, Matrix4x4.TRS(position, spin, Vector3.one), Color.white, new Vector4(0.35f, 0.22f, 0.06f, 0f), !_ctx.Stage.Low);
+                renderer.AddFx(lib.Quad, lib.Glow, Matrix4x4.TRS(position, face, Vector3.one * 1.1f), new Color(1.8f, 1.1f, 0.35f, 0.45f));
             }
 
-            _auraSprite.gameObject.SetActive(false);
+            if (_auraRadius > 0f)
+            {
+                var ground = new Vector3(_ctx.HeroPos.x, 0.04f, _ctx.HeroPos.y);
+                float size = _auraRadius * 2f;
+                renderer.AddFx(lib.FlatQuad, lib.Ring, Matrix4x4.TRS(ground, Quaternion.Euler(0f, time * 25f, 0f), Vector3.one * size * 1.05f), new Color(2f, 1.6f, 0.5f, 0.75f));
+                renderer.AddFx(lib.FlatQuad, lib.Glow, Matrix4x4.TRS(ground, Quaternion.identity, Vector3.one * size * 1.35f), new Color(1.4f, 1.1f, 0.35f, 0.28f + Mathf.Sin(time * 5f) * 0.05f));
+            }
+        }
+
+        public void Hide()
+        {
+            _axeCount = 0;
+            _auraRadius = 0f;
         }
     }
 }

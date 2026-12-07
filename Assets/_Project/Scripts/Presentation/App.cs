@@ -5,12 +5,20 @@ using MonsterRush.Core;
 using MonsterRush.Infrastructure;
 using MonsterRush.Presentation.Screens;
 using MonsterRush.Presentation.UI;
+using MonsterRush.Presentation.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MonsterRush.Presentation
 {
+    public enum Backdrop
+    {
+        None,
+        Menu,
+        Dim
+    }
+
     /// <summary>
     /// Owns the canvas, screen navigation, popups and the current match session.
     /// Screens are rebuilt from code each time they are shown.
@@ -21,7 +29,12 @@ namespace MonsterRush.Presentation
         private ScreenBase _current;
         private Image _background;
 
+        private GameObject _menuShade;
+
         public AppServices Services { get; private set; }
+        public Stage Stage { get; private set; }
+        public Canvas Canvas { get; private set; }
+        public RectTransform WorldUiLayer { get; private set; }
         public RectTransform ScreenLayer { get; private set; }
         public RectTransform FxLayer { get; private set; }
         public RectTransform PopupLayer { get; private set; }
@@ -30,6 +43,8 @@ namespace MonsterRush.Presentation
         public void Init(AppServices services)
         {
             Services = services;
+            Stage = Stage.Create(Camera.main);
+            Stage.SetQuality(services.Settings.Current.LowQuality);
             BuildCanvas();
             Ui.ClickFeedback = () =>
             {
@@ -53,12 +68,19 @@ namespace MonsterRush.Presentation
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.referencePixelsPerUnit = 100f;
             canvasObject.AddComponent<GraphicRaycaster>();
+            Canvas = canvas;
             var root = (RectTransform)canvasObject.transform;
 
-            Image background = Ui.Image("Background", root, Sprites.Background, Color.white);
+            // The 3D world shows through; the backdrop only darkens it for readability.
+            Image background = Ui.Image("Backdrop", root, Sprites.White, Color.clear);
             background.rectTransform.Stretch();
-            background.gameObject.AddComponent<BackgroundBubbles>();
             _background = background;
+            _menuShade = Ui.Rect("MenuShade", root).Stretch().gameObject;
+            AddShade((RectTransform)_menuShade.transform, top: true, 0.36f, 0.78f);
+            AddShade((RectTransform)_menuShade.transform, top: false, 0.46f, 0.9f);
+
+            // Full-screen (not safe-area) layer for things pinned to world positions.
+            WorldUiLayer = Ui.Rect("WorldUi", root).Stretch();
 
             RectTransform safe = Ui.Rect("SafeArea", root);
             safe.Stretch();
@@ -68,6 +90,26 @@ namespace MonsterRush.Presentation
             FxLayer = Ui.Rect("Fx", safe).Stretch();
             PopupLayer = Ui.Rect("Popups", safe).Stretch();
             ToastLayer = Ui.Rect("Toasts", safe).Stretch();
+        }
+
+        private static void AddShade(RectTransform parent, bool top, float height, float alpha)
+        {
+            Image shade = Ui.Image(top ? "Top" : "Bottom", parent, Sprites.Fade, Palette.BackgroundBottom.WithAlpha(alpha));
+            RectTransform r = shade.rectTransform;
+            r.anchorMin = new Vector2(0f, top ? 1f - height : 0f);
+            r.anchorMax = new Vector2(1f, top ? 1f : height);
+            r.offsetMin = r.offsetMax = Vector2.zero;
+            if (top)
+            {
+                r.localScale = new Vector3(1f, -1f, 1f);
+            }
+        }
+
+        /// <summary>None: gameplay. Menu: soft shading at top and bottom. Dim: darkened behind a full page.</summary>
+        public void SetBackdrop(Backdrop backdrop)
+        {
+            _menuShade.SetActive(backdrop == Backdrop.Menu);
+            _background.color = backdrop == Backdrop.Dim ? Palette.BackgroundBottom.WithAlpha(0.74f) : Color.clear;
         }
 
         // ---------- navigation ----------
@@ -93,22 +135,39 @@ namespace MonsterRush.Presentation
 
         public void ShowMenu()
         {
-            SetBackgroundVisible(true);
+            Stage.ShowDiorama(Services.Content.HeroOrDefault(Services.Settings.Current.HeroId).Id);
+            SetBackdrop(Backdrop.Menu);
             ShowScreen<MenuScreen>(s => s.Build());
         }
 
-        /// <summary>The menu backdrop covers the camera; hide it during a run so the world shows through.</summary>
-        public void SetBackgroundVisible(bool visible) => _background.gameObject.SetActive(visible);
+        public void ShowHeroSelect()
+        {
+            SetBackdrop(Backdrop.Dim);
+            ShowScreen<HeroSelectScreen>(s => s.Build());
+        }
+
+        public void ShowShop()
+        {
+            SetBackdrop(Backdrop.Dim);
+            ShowScreen<ShopScreen>(s => s.Build());
+        }
+
+        public void ShowLeaderboard()
+        {
+            SetBackdrop(Backdrop.Dim);
+            ShowScreen<LeaderboardScreen>(s => s.Build());
+        }
 
         public void StartRun()
         {
-            SetBackgroundVisible(false);
+            SetBackdrop(Backdrop.None);
             new GameObject("Run").AddComponent<Game.RunController>().Begin(this);
         }
 
         public void ShowResult(RunSummary summary, long score, long best, bool newBest)
         {
-            SetBackgroundVisible(true);
+            Stage.ShowDiorama(Services.Content.HeroOrDefault(summary.HeroId).Id);
+            SetBackdrop(Backdrop.Dim);
             ShowScreen<ResultScreen>(s => s.Build(summary, score, best, newBest));
         }
 

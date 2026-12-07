@@ -1,0 +1,279 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbe8307dbf11f4c78b3c11526ca167f8, type: 3}
+  m_Name: VisualLibrary
+  m_EditorClassIdentifier: MonsterRush.Presentation::MonsterRush.Presentation.World.VisualLibrary
+  HighPipeline: {fileID: 11400000, guid: 9bf8a9f6a8bf547e7b3d34ed4b64b94e, type: 2}
+  LowPipeline: {fileID: 11400000, guid: 0d1ca43aed99d45e9b7c810cd3e42bb9, type: 2}
+  HighPost: {fileID: 11400000, guid: a1111e2fc113e434cbc6346626ed26e2, type: 2}
+  LowPost: {fileID: 11400000, guid: b7dbf609c788944dbb376086379789da, type: 2}
+  Heroes:
+  - Id: wizard
+    Prefab: {fileID: 3455759101481939857, guid: f3e8989dab2d946fba18b21bbae536f2, type: 3}
+  - Id: knight
+    Prefab: {fileID: 4916694317445751268, guid: 160f617045829465ebe26c1973dd9bea, type: 3}
+  - Id: ranger
+    Prefab: {fileID: 3514192156979266900, guid: 8607e0341e18a4289991b42f6f34fc0a, type: 3}
+  Monsters:
+  - {fileID: 11400000, guid: c1ee32285805c4ac6b176f7f18a829be, type: 2}
+  - {fileID: 11400000, guid: 9f7c92182ba3a474181f9772a31926f2, type: 2}
+  - {fileID: 11400000, guid: 35fc6c36120d84dc8b0b0409eb9e6348, type: 2}
+  - {fileID: 11400000, guid: c95282aab10b146439e89b9242e18e53, type: 2}
+  - {fileID: 11400000, guid: 3e36dd85b17d2464da0a6759d001215f, type: 2}
+  - {fileID: 11400000, guid: 69845695740be4a7bb005e7b6f77073e, type: 2}
+  - {fileID: 11400000, guid: 77569b7cd43b24819b736d3e11a55028, type: 2}
+  MonsterMaterial: {fileID: 2100000, guid: f9ba5685ba828496ea9c4b7d79882ad8, type: 2}
+  Props:
+  - Name: CommonTree_1
+    Kind: 0
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: c98a52baffb6d43cf9f39fc977b3a398, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 0fb0fdd91acc5491db067e5a33fc4aec, type: 2}
+      - Mesh: {fileID: 4300000, guid: 734de51c6fccf4e86bc571ab44379ff1, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 6da27204acbbd4f5c954a223a8d4ac3e, type: 2}
+    CastShadows: 1
+    ShadowRadius: 1.3
+  - Name: CommonTree_3
+    Kind: 0
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 53be84eb5f8bf43bdac2ac5e2134a73d, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 0fb0fdd91acc5491db067e5a33fc4aec, type: 2}
+      - Mesh: {fileID: 4300000, guid: 94c463dd40fbb46229865c8d49266fbf, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 6da27204acbbd4f5c954a223a8d4ac3e, type: 2}
+    CastShadows: 1
+    ShadowRadius: 1.2
+  - Name: CommonTree_5
+    Kind: 0
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 40cd636795eb744b0b7176dc6989d8d3, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 0fb0fdd91acc5491db067e5a33fc4aec, type: 2}
+      - Mesh: {fileID: 4300000, guid: c1a77fb4570ed4aa78d2fd37a3b1552a, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 6da27204acbbd4f5c954a223a8d4ac3e, type: 2}
+    CastShadows: 1
+    ShadowRadius: 1.2
+  - Name: Pine_1
+    Kind: 0
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 1b06bf065f34a4acda465c04c8019995, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 0fb0fdd91acc5491db067e5a33fc4aec, type: 2}
+      - Mesh: {fileID: 4300000, guid: 8948da576efc84155bc06305cc533f71, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: fce051546e97442abba242b7c40a235a, type: 2}
+    CastShadows: 1
+    ShadowRadius: 1.3
+  - Name: Pine_2
+    Kind: 0
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 8b2ff0e3c3c4c46b79e0a1d98c7c99bb, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 0fb0fdd91acc5491db067e5a33fc4aec, type: 2}
+      - Mesh: {fileID: 4300000, guid: 60e35787b1b2e4a61965e8543dca4591, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: fce051546e97442abba242b7c40a235a, type: 2}
+    CastShadows: 1
+    ShadowRadius: 1.4
+  - Name: Bush_Common
+    Kind: 1
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: f1030c9e0a4764d55a3a1bae5905ee04, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: f763a122fcbec433c9c52b7692acbfb2, type: 2}
+    CastShadows: 1
+    ShadowRadius: 0.6
+  - Name: Bush_Common_Flowers
+    Kind: 1
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: c6c6279d7d86545d38d0a52985f30fc8, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: fad883299ec2f490e81f0cd82ed101d8, type: 2}
+      - Mesh: {fileID: 4300000, guid: e1b46bf7f6400471b8188a5265df09c2, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 02de618a2f953407e8a3efa82b8a8ce7, type: 2}
+    CastShadows: 1
+    ShadowRadius: 0.6
+  - Name: Rock_Medium_1
+    Kind: 2
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 1e6f1bc6976d341a9979bf8cb481a84d, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 29135c2e0f13b4b3593c9016591adfa0, type: 2}
+    CastShadows: 1
+    ShadowRadius: 0.7
+  - Name: Rock_Medium_2
+    Kind: 2
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 70b60b57361ba4bcaa9bf20c7979a142, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 29135c2e0f13b4b3593c9016591adfa0, type: 2}
+    CastShadows: 1
+    ShadowRadius: 0.55
+  - Name: Flower_3_Group
+    Kind: 3
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: a36c2ae8444564ec396c432717911ff9, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 3819b1fbfd81540e79fd3f07bdb7eda0, type: 2}
+      - Mesh: {fileID: 4300000, guid: b9ea730ce82614a1caad65bc327f178a, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 08cee68a3457f490daa5c7e1ad211bb7, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Flower_4_Group
+    Kind: 3
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 7c6446aea6ac94f6c88f462e672a6cf8, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 08cee68a3457f490daa5c7e1ad211bb7, type: 2}
+      - Mesh: {fileID: 4300000, guid: 9efad8fbeef264b5db428231532071ee, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 3819b1fbfd81540e79fd3f07bdb7eda0, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Grass_Common_Short
+    Kind: 4
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: f066b1a54477f471c93a4d9997715f5c, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 86fcd98b12ba84727a692c29a0cfceb2, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Grass_Wispy_Short
+    Kind: 4
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 09735fdeb5fb34840aacf8084515bbe3, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 86fcd98b12ba84727a692c29a0cfceb2, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Clover_1
+    Kind: 4
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 9070e909694d242f39949fd1e24e0c4f, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 971fd1be4edc24692a847ee8a7237ad2, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Plant_1
+    Kind: 4
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: cf311dc13030b4c4bb9ecd3217cf558e, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 971fd1be4edc24692a847ee8a7237ad2, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Mushroom_Common
+    Kind: 6
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 5fbb94267d8744eca965b6085c512a19, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: 09ef38950b2fb4b7bb0681da363faa6e, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Pebble_Round_1
+    Kind: 5
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 1f35ed941a1074078bca2fbfd1a77b69, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: f9d5a9d002e5145f383b453170184abb, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  - Name: Pebble_Round_3
+    Kind: 5
+    Model:
+      Parts:
+      - Mesh: {fileID: 4300000, guid: 94b727c1dd5824fbaa9d76d7592431b8, type: 2}
+        SubMesh: 0
+        Material: {fileID: 2100000, guid: f9d5a9d002e5145f383b453170184abb, type: 2}
+    CastShadows: 0
+    ShadowRadius: 0
+  GroundMaterial: {fileID: 2100000, guid: 93a92e0ef3ea1436399e4eb2b194c058, type: 2}
+  GroundMesh: {fileID: 4300000, guid: e08709cd8b4b544ce8fae8653fa45074, type: 2}
+  Quad: {fileID: 4300000, guid: b44e35a7ed10a4c138160496448e208f, type: 2}
+  FlatQuad: {fileID: 4300000, guid: 868be3c2fea064d4492b7966496dff17, type: 2}
+  Trail: {fileID: 4300000, guid: 77343b609e54e457887d42d30dc8bb48, type: 2}
+  Glow: {fileID: 2100000, guid: 56f63bcb1496c49bfb579b5f1bdb0346, type: 2}
+  Spark: {fileID: 2100000, guid: d418f622508e8403c8fb4ee65bfc271a, type: 2}
+  Ring: {fileID: 2100000, guid: 2e9d7c3294c264a97ad30e048d0444c5, type: 2}
+  Shadow: {fileID: 2100000, guid: 70cb44e5b0348436980ed79117009d8c, type: 2}
+  Streak: {fileID: 2100000, guid: 3636ef49b5bdc455988e01a836093061, type: 2}
+  Gem:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: a7ec74d3e593143c5af5d717b28efe98, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 19b37b8220e6c4b3c9872c3b74e00a9a, type: 2}
+  Coin:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: e665f02ccb43045cb8773987b4332ecc, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 0cdcbb484718a494abedb2119e88fda6, type: 2}
+  Chest:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: 710e23d46526a4fb2971ca283d57a48a, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 364748ceb56a148cea86665b3db688be, type: 2}
+    - Mesh: {fileID: 4300000, guid: e1b14a5d23ebb4af6a34acb9e366e9e3, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 4e1555dc53e1447e8b74d0f08c05dada, type: 2}
+  Potion:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: fccc3070735894f0f856a45f93a27add, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: fda3d2953e72e429ca3be5c4cb049da4, type: 2}
+  Magnet:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: d7c536e01514a49688b245e0017dff02, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 19b37b8220e6c4b3c9872c3b74e00a9a, type: 2}
+  Bolt:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: 4573e5e1414e04cd5ad61cf5820a0168, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 19b37b8220e6c4b3c9872c3b74e00a9a, type: 2}
+  Arrow:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: 04bac82b633774930be878a8bcdc85ab, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 19b37b8220e6c4b3c9872c3b74e00a9a, type: 2}
+  Orb:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: b3b33a18346574b7cb98fe58d106278c, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 19b37b8220e6c4b3c9872c3b74e00a9a, type: 2}
+  Axe:
+    Parts:
+    - Mesh: {fileID: 4300000, guid: 1a4552a1161fc4b0fbaefe8b62b08706, type: 2}
+      SubMesh: 0
+      Material: {fileID: 2100000, guid: 1b2e323beafee4fca86e094b6656a66d, type: 2}

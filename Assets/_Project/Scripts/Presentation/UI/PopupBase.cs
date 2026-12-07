@@ -36,14 +36,9 @@ namespace MonsterRush.Presentation.UI
             Image shadow = Ui.Panel("Shadow", root, new Color(0f, 0f, 0f, 0.35f), 48f);
             shadow.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), panelSize);
 
-            Image panel = Ui.Panel("Panel", root, Palette.Panel, 48f, raycast: true);
+            Image panel = Ui.Image("Panel", root, Fantasy.Panel, Color.white, raycast: true);
             Panel = panel.rectTransform;
             Panel.Place(new Vector2(0.5f, 0.5f), Vector2.zero, panelSize);
-
-            Image border = Ui.Panel("Border", Panel, Palette.Teal.WithAlpha(0.35f), 48f);
-            border.rectTransform.Stretch();
-            Image inner = Ui.Panel("Inner", Panel, Palette.Panel, 44f);
-            inner.rectTransform.Stretch(4f, 4f, 4f, 4f);
 
             var group = GetComponent<CanvasGroup>();
             group.alpha = 0f;

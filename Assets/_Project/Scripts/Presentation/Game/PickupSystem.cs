@@ -1,6 +1,7 @@
 using MonsterRush.Application;
 using MonsterRush.Core;
 using MonsterRush.Infrastructure;
+using MonsterRush.Presentation.World;
 using UnityEngine;
 
 namespace MonsterRush.Presentation.Game
@@ -15,7 +16,7 @@ namespace MonsterRush.Presentation.Game
 
     /// <summary>
     /// XP gems, gold, potions and magnets. Gems are attracted by the hero's magnet radius; when the pool is full
-    /// a new gem merges into the nearest existing one so a long run never stalls on thousands of sprites.
+    /// a new gem merges into the nearest existing one so a long run never stalls on thousands of objects.
     /// </summary>
     public sealed class PickupSystem
     {
@@ -27,21 +28,27 @@ namespace MonsterRush.Presentation.Game
             public int Value;
             public bool Pulled;
             public float Speed, Phase;
-            public SpriteRenderer Sr;
         }
 
-        private const int Capacity = 360;
+        public const int Capacity = 360;
         private readonly Pickup[] _items = new Pickup[Capacity];
         private readonly RunContext _ctx;
-        private readonly SpritePool _pool;
         private int _cursor;
 
         public int Alive { get; private set; }
 
-        public PickupSystem(RunContext ctx, Transform parent)
+        public PickupSystem(RunContext ctx)
         {
             _ctx = ctx;
-            _pool = new SpritePool(parent, "Pickup", 96);
+        }
+
+        /// <summary>Read access for the minimap.</summary>
+        public bool TryGet(int slot, out Vector2 pos, out PickupType type, out int value)
+        {
+            pos = _items[slot].Pos;
+            type = _items[slot].Type;
+            value = _items[slot].Value;
+            return _items[slot].Alive;
         }
 
         public void Drop(PickupType type, Vector2 pos, int value)
@@ -75,43 +82,89 @@ namespace MonsterRush.Presentation.Game
             p.Pulled = false;
             p.Speed = 0f;
             p.Phase = Random.value * 6.28f;
-            Sprite sprite = type == PickupType.Gem ? GameSprites.Gem : type == PickupType.Coin ? GameSprites.Coin
-                : type == PickupType.Potion ? GameSprites.Potion : GameSprites.Magnet;
-            p.Sr = _pool.Get(sprite, -9000);
-            Restyle(ref p);
             Alive++;
         }
 
-        private static void Restyle(ref Pickup p)
+        public void Draw(WorldRenderer renderer)
         {
-            float scale = 1f;
-            Color color = Color.white;
-            if (p.Type == PickupType.Gem)
+            VisualLibrary lib = _ctx.Library;
+            float time = _ctx.Time;
+            Quaternion face = _ctx.Camera.transform.rotation;
+            for (int i = 0; i < Capacity; i++)
             {
-                if (p.Value >= 8)
+                ref Pickup p = ref _items[i];
+                if (!p.Alive || !_ctx.IsVisible(p.Pos, 1f))
                 {
-                    color = new Color(1f, 0.55f, 0.95f);
-                    scale = 1.5f;
-                }
-                else if (p.Value >= 3)
-                {
-                    color = new Color(0.55f, 1f, 0.6f);
-                    scale = 1.2f;
+                    continue;
                 }
 
-                if (p.Value >= 100)
+                float bob = Mathf.Sin(time * 3.5f + p.Phase) * 0.07f;
+                Quaternion spin = Quaternion.Euler(0f, time * 150f + p.Phase * 57f, 0f);
+                var position = new Vector3(p.Pos.x, 0.32f + bob, p.Pos.y);
+                Model model = lib.Gem;
+                Color tint = Color.white;
+                Vector4 emission = Vector4.zero;
+                Color glow;
+                float scale = 1f, glowSize = 0.7f;
+                switch (p.Type)
                 {
-                    scale = 2.4f;
-                }
-            }
-            else if (p.Type == PickupType.Potion || p.Type == PickupType.Magnet)
-            {
-                scale = 1.3f;
-            }
+                    case PickupType.Gem:
+                        // Three tiers by colour: blue, green, magenta.
+                        if (p.Value >= 8)
+                        {
+                            tint = new Color(1f, 0.45f, 0.95f);
+                            emission = new Vector4(2.2f, 0.25f, 1.8f, 0f);
+                            glow = new Color(2f, 0.3f, 1.7f, 0.7f);
+                            scale = p.Value >= 100 ? 2.4f : 1.45f;
+                        }
+                        else if (p.Value >= 3)
+                        {
+                            tint = new Color(0.45f, 1f, 0.55f);
+                            emission = new Vector4(0.2f, 1.8f, 0.35f, 0f);
+                            glow = new Color(0.3f, 1.9f, 0.45f, 0.6f);
+                            scale = 1.2f;
+                        }
+                        else
+                        {
+                            tint = new Color(0.45f, 0.75f, 1f);
+                            emission = new Vector4(0.15f, 0.8f, 2.2f, 0f);
+                            glow = new Color(0.2f, 0.8f, 2.2f, 0.55f);
+                        }
 
-            p.Sr.color = color;
-            p.Sr.transform.localScale = Vector3.one * scale;
-            p.Sr.transform.position = p.Pos;
+                        glowSize *= scale;
+                        break;
+                    case PickupType.Coin:
+                        bool chest = p.Value >= 10;
+                        model = chest ? lib.Chest : lib.Coin;
+                        emission = chest ? new Vector4(0.12f, 0.08f, 0.01f, 0f) : new Vector4(0.7f, 0.45f, 0.05f, 0f);
+                        glow = new Color(2f, 1.4f, 0.25f, 0.55f);
+                        glowSize = chest ? 1.6f : 0.65f;
+                        if (chest)
+                        {
+                            spin = Quaternion.Euler(0f, 180f, 0f);
+                            position.y = 0.05f + Mathf.Max(0f, bob);
+                        }
+
+                        break;
+                    case PickupType.Potion:
+                        model = lib.Potion;
+                        emission = new Vector4(0.45f, 0.02f, 0.05f, 0f);
+                        glow = new Color(2.2f, 0.25f, 0.35f, 0.8f);
+                        glowSize = 1.2f;
+                        position.y = 0.1f + bob;
+                        break;
+                    default:
+                        model = lib.Magnet;
+                        tint = new Color(1f, 0.3f, 0.25f);
+                        emission = new Vector4(1.2f, 0.1f, 0.08f, 0f);
+                        glow = new Color(0.5f, 1.1f, 2.4f, 0.85f);
+                        glowSize = 1.3f;
+                        break;
+                }
+
+                renderer.Add(model, Matrix4x4.TRS(position, spin, Vector3.one * scale), tint, emission);
+                renderer.AddFx(lib.Quad, lib.Glow, Matrix4x4.TRS(position + Vector3.up * 0.1f, face, Vector3.one * glowSize), glow);
+            }
         }
 
         private void MergeInto(PickupType type, Vector2 pos, int value)
@@ -134,7 +187,6 @@ namespace MonsterRush.Presentation.Game
             if (best >= 0)
             {
                 _items[best].Value += value;
-                Restyle(ref _items[best]);
             }
         }
 
@@ -143,7 +195,6 @@ namespace MonsterRush.Presentation.Game
             RunSession session = _ctx.Session;
             Vector2 hero = _ctx.HeroPos;
             float magnet = session.Stats.Get(StatKind.Magnet);
-            float time = _ctx.Time;
             for (int i = 0; i < Capacity; i++)
             {
                 ref Pickup p = ref _items[i];
@@ -161,9 +212,6 @@ namespace MonsterRush.Presentation.Game
                     p.Speed = Mathf.Min(22f, p.Speed + 38f * dt);
                     p.Pos += to.normalized * Mathf.Min(p.Speed * dt, Mathf.Sqrt(d2));
                 }
-
-                float bob = attractable && !p.Pulled ? Mathf.Sin(time * 4f + p.Phase) * 0.06f : 0f;
-                p.Sr.transform.position = new Vector3(p.Pos.x, p.Pos.y + bob, 0f);
 
                 if (p.Type == PickupType.Gem && !p.Pulled && Random.value < 0.01f)
                 {
@@ -207,8 +255,6 @@ namespace MonsterRush.Presentation.Game
             }
 
             p.Alive = false;
-            _pool.Release(p.Sr);
-            p.Sr = null;
             Alive--;
         }
 

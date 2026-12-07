@@ -5,6 +5,7 @@ using MonsterRush.Core;
 using MonsterRush.Infrastructure;
 using MonsterRush.Presentation.Screens;
 using MonsterRush.Presentation.UI;
+using MonsterRush.Presentation.World;
 using UnityEngine;
 
 namespace MonsterRush.Presentation.Game
@@ -19,24 +20,33 @@ namespace MonsterRush.Presentation.Game
         private AppServices _services;
         private RunContext _ctx;
         private RunSession _session;
-        private HeroView _hero;
-        private GroundSystem _ground;
+        private HeroActor _hero;
         private WeaponSystem _weapons;
         private RunHud _hud;
-        private Camera _camera;
+        private Stage _stage;
+        private CameraRig _rig;
         private Transform _worldRoot;
-        private Vector2 _cameraPos;
+        private RectTransform _numbers;
+        private readonly QualityGovernor _governor = new QualityGovernor();
         private float _heartbeat;
         private float _endTimer = -1f;
         private bool _ended;
+        private bool _assisted; // a test hook touched this run: keep it off the server
         private bool _swarmAnnounced;
-        private float _levelUpDelay;
 
-        /// <summary>Test hooks (set from Editor scripts): fast-forward factor and a scripted circular walk.</summary>
+        /// <summary>
+        /// Test hooks (set from Editor scripts): fast-forward factor, a scripted circular walk, automatic card picks and an
+        /// unkillable hero, for balance checks and screenshots.
+        /// </summary>
         public static float DebugSpeed = 1f;
         public static bool DebugAutoMove;
+        public static bool DebugAutoPick;
+        public static bool DebugImmortal;
 
         public RunContext Context => _ctx;
+
+        /// <summary>Last movement direction (the minimap arrow).</summary>
+        public Vector2 HeroFacing { get; private set; } = Vector2.up;
 
         /// <summary>Smoothed CPU milliseconds the gameplay simulation takes per frame (shown in the debug overlay).</summary>
         public float SimMilliseconds { get; private set; }
@@ -51,38 +61,37 @@ namespace MonsterRush.Presentation.Game
         {
             _app = app;
             _services = app.Services;
-            GameSprites.Build();
+            _stage = app.Stage;
+            _stage.HideDiorama();
 
             _worldRoot = new GameObject("World").transform;
             _worldRoot.SetParent(transform, false);
 
-            _camera = Camera.main;
-            _camera.orthographic = true;
-            _camera.backgroundColor = new Color(0.1f, 0.07f, 0.16f);
-            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
-            const float visibleWidth = 11f;
-            _camera.orthographicSize = Mathf.Max(7f, visibleWidth * 0.5f / aspect);
+            Camera camera = _stage.Camera;
+            _rig = new CameraRig(camera, Vector2.zero);
+            _rig.Update(Vector2.zero, Vector2.zero, 0f, 0f);
 
             ContentSet content = _services.Content;
-            _session = new RunSession(content, _services.Profile.Profile, new XorShiftRandom(Environment.TickCount));
+            _session = new RunSession(content, _services.Profile.Profile, new XorShiftRandom(Environment.TickCount), _services.Settings.Current.HeroId);
             _ctx = new RunContext
             {
                 Session = _session,
                 Content = content,
                 Rng = new XorShiftRandom(Environment.TickCount ^ 0x5bd1e995),
-                World = _worldRoot,
-                Camera = _camera,
-                CamHalfHeight = _camera.orthographicSize,
-                CamHalfWidth = _camera.orthographicSize * aspect,
+                Stage = _stage,
+                Library = _stage.Library,
+                Camera = camera,
+                Rig = _rig,
                 Feedback = _app.Feedback
             };
-            _ctx.Fx = new FxSystem(_worldRoot);
-            _ctx.Pickups = new PickupSystem(_ctx, _worldRoot);
-            _ctx.Projectiles = new ProjectileSystem(_ctx, _worldRoot);
-            _ctx.Enemies = new EnemySystem(_ctx, _worldRoot);
-            _weapons = new WeaponSystem(_ctx, _worldRoot);
-            _ground = new GroundSystem(_worldRoot);
-            _hero = new HeroView(_ctx, _worldRoot);
+            _numbers = Ui.Rect("DamageNumbers", app.WorldUiLayer).Stretch();
+            _ctx.Fx = new FxSystem(_stage.Library, camera, _worldRoot, _numbers);
+            _ctx.Pickups = new PickupSystem(_ctx);
+            _ctx.Projectiles = new ProjectileSystem(_ctx);
+            _ctx.Enemies = new EnemySystem(_ctx);
+            _weapons = new WeaponSystem(_ctx);
+            _hero = new HeroActor(_ctx, _worldRoot);
+            _ctx.WeaponFired = _hero.OnWeaponFired;
 
             _session.HeroHurt += _ => { _hero.OnHurt(); };
             _session.BossDue += OnBossDue;
@@ -90,18 +99,29 @@ namespace MonsterRush.Presentation.Game
             _session.StateChanged += OnStateChanged;
 
             _hud = _app.ShowScreen<RunHud>(h => h.Build(this, _session));
-            _cameraPos = Vector2.zero;
             _gcAtStart = GC.CollectionCount(0);
-            _camera.transform.position = new Vector3(0f, 0f, -10f);
-            _ground.Update(Vector2.zero);
+            _stage.Focus = Vector2.zero;
+            _stage.DrawGameplay = DrawWorld;
+        }
+
+        private void DrawWorld(WorldRenderer renderer)
+        {
+            _ctx.Enemies.Draw(renderer);
+            _ctx.Pickups.Draw(renderer);
+            _ctx.Projectiles.Draw(renderer);
+            _weapons.Draw(renderer);
+            _hero.Draw(renderer);
+            _ctx.Fx.Draw(renderer);
         }
 
         // ----- session events -----
 
         private void OnBossDue(int index)
         {
-            _ctx.Enemies.SpawnBoss(index);
-            _hud.ShowBanner(Loc.T("banner.boss"), Palette.Hit);
+            Vector2 pos = _ctx.Enemies.SpawnBoss(index);
+            _rig.Nudge(pos);
+            int def = _ctx.Content.BossEnemyIndex[index];
+            _hud.ShowBanner(Loc.T("banner.boss") + "\n<size=60%>" + RunHud.BossName(def) + "</size>", Palette.Hit);
             _ctx.Feedback(SoundId.BossAlarm, HapticStrength.Heavy, 1f, 1f);
             _ctx.Fx.AddTrauma(0.5f);
         }
@@ -109,20 +129,19 @@ namespace MonsterRush.Presentation.Game
         private void OnLeveledUp(int level)
         {
             _ctx.Fx.Ring(_ctx.HeroPos, 4.5f, 0.6f, new Color(1f, 0.95f, 0.5f, 0.9f));
-            _ctx.Fx.Burst(_ctx.HeroPos, 26, new Color(1f, 0.9f, 0.4f), 8f, 0.8f, 0.45f, GameSprites.Square);
+            _ctx.Fx.Burst(_ctx.HeroPos, 26, new Color(1f, 0.9f, 0.4f), 8f, 0.8f, 0.45f, true);
             _ctx.Feedback(SoundId.LevelUp, HapticStrength.Medium, 1f, 1f);
-            _levelUpDelay = Time.realtimeSinceStartup + 0.35f;
             TweenRunner.Delay(0.35f, OpenLevelUp, this);
         }
 
         private void OpenLevelUp()
         {
-            if (_session.State != RunState.LevelUp || _ended)
+            if (_session.State != RunState.LevelUp || _ended || DebugAutoPick)
             {
                 return;
             }
 
-            _app.OpenPopup<LevelUpPopup>(new Vector2(960f, 1400f), p =>
+            _app.OpenPopup<LevelUpPopup>(new Vector2(980f, 1420f), p =>
                 p.Build(_session.Choices, _ctx.Content, index => _session.Choose(index)));
         }
 
@@ -142,7 +161,7 @@ namespace MonsterRush.Presentation.Game
                 _weapons.Hide();
                 _hud.ShowBanner(Loc.T("banner.victory"), Palette.Gold);
                 _ctx.Feedback(SoundId.Win, HapticStrength.Heavy, 1f, 1f);
-                _ctx.Fx.Burst(_ctx.HeroPos, 60, new Color(1f, 0.9f, 0.4f), 10f, 1.4f, 0.5f, GameSprites.Square);
+                _ctx.Fx.Burst(_ctx.HeroPos, 60, new Color(1f, 0.9f, 0.4f), 10f, 1.4f, 0.5f, true);
                 _endTimer = 2.6f;
             }
         }
@@ -208,6 +227,17 @@ namespace MonsterRush.Presentation.Game
             }
 
             float realDt = Mathf.Min(Time.unscaledDeltaTime, 0.05f) * DebugSpeed;
+            _assisted |= DebugImmortal || DebugAutoPick || DebugAutoMove || DebugSpeed != 1f;
+            if (DebugImmortal)
+            {
+                _session.Heal(1f);
+            }
+
+            if (DebugAutoPick && _session.State == RunState.LevelUp)
+            {
+                _session.Choose(UnityEngine.Random.Range(0, _session.Choices.Count));
+            }
+
             RunState state = _session.State;
             bool simulate = state == RunState.Playing || state == RunState.BossIntro;
             float dt = simulate && _ctx.Fx.HitStopLeft <= 0f ? realDt : 0f;
@@ -222,6 +252,11 @@ namespace MonsterRush.Presentation.Game
             {
                 float a = Time.unscaledTime * 0.8f;
                 input = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            }
+
+            if (input.sqrMagnitude > 0.01f)
+            {
+                HeroFacing = input;
             }
 
             _hero.Update(input, dt, realDt);
@@ -245,11 +280,13 @@ namespace MonsterRush.Presentation.Game
                 _session.Tick(0f);
             }
 
+            float fxDt = state == RunState.Paused || state == RunState.LevelUp ? 0f : realDt;
             _ctx.Fx.Update(realDt, state == RunState.Paused ? 0f : realDt);
-            _ground.Update(_hero.Position);
-            UpdateCameraSize();
-            UpdateCamera(realDt);
+            _ctx.Enemies.UpdateCorpses(fxDt);
+            _stage.Focus = _hero.Position;
+            _rig.Update(_hero.Position, input, _ctx.Fx.Trauma, realDt);
             UpdateHud(realDt);
+            WatchFrameRate(state);
 
             if (_endTimer >= 0f)
             {
@@ -273,31 +310,22 @@ namespace MonsterRush.Presentation.Game
             _swarmAnnounced = swarm;
         }
 
-        /// <summary>Shows a fixed 11-unit-wide slice of the world whatever the screen shape (rotation, foldables, editor resizing).</summary>
-        private void UpdateCameraSize()
+        /// <summary>Drops to the Low preset when the average frame rate stays under the target for a few seconds.</summary>
+        private void WatchFrameRate(RunState state)
         {
-            const float visibleWidth = 11f;
-            float size = Mathf.Max(7f, visibleWidth * 0.5f / Mathf.Max(0.2f, _camera.aspect));
-            _camera.orthographicSize = size;
-            _ctx.CamHalfHeight = size;
-            _ctx.CamHalfWidth = size * _camera.aspect;
-        }
-
-        private void UpdateCamera(float realDt)
-        {
-            Vector2 target = _hero.Position;
-            _cameraPos = Vector2.Lerp(_cameraPos, target, 1f - Mathf.Exp(-9f * realDt));
-            Vector2 shake = Vector2.zero;
-            float trauma = _ctx.Fx.Trauma;
-            if (trauma > 0f)
+            if (_stage.Low || state != RunState.Playing || DebugSpeed != 1f)
             {
-                float power = trauma * trauma * 0.7f;
-                float t = Time.unscaledTime * 38f;
-                shake = new Vector2(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2f * power;
+                _governor.Reset();
+                return;
             }
 
-            Vector2 p = _cameraPos + shake;
-            _camera.transform.position = new Vector3(p.x, p.y, -10f);
+            if (_governor.Add(Time.unscaledDeltaTime))
+            {
+                _services.Settings.Current.LowQuality = true;
+                _services.Settings.Save();
+                _stage.SetQuality(true);
+                _app.ShowToast(Loc.T("quality.lowered"), Palette.Gold);
+            }
         }
 
         private void UpdateHud(float realDt)
@@ -329,7 +357,7 @@ namespace MonsterRush.Presentation.Game
             RunSummary summary = _session.Summary();
             summary.RunId = Guid.NewGuid().ToString("N");
             long previousBest = _services.Profile.Profile.BestScore;
-            _services.Profile.CommitRun(summary, queueForServer: true);
+            _services.Profile.CommitRun(summary, queueForServer: !_assisted);
             _ = _services.Sync.SyncAsync();
             long score = RunScoring.Score(summary);
             bool newBest = score > previousBest;
@@ -345,6 +373,16 @@ namespace MonsterRush.Presentation.Game
 
         private void OnDestroy()
         {
+            if (_stage != null && _stage.DrawGameplay == DrawWorld)
+            {
+                _stage.DrawGameplay = null;
+            }
+
+            if (_numbers != null)
+            {
+                Destroy(_numbers.gameObject);
+            }
+
             if (_worldRoot != null)
             {
                 Destroy(_worldRoot.gameObject);

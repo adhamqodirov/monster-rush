@@ -43,17 +43,24 @@ namespace MonsterRush.Presentation.Screens
                 }
             });
 
-            Row("settings.debug", -710f, settings.DebugOverlay, value =>
+            Row("settings.quality", -710f, !settings.LowQuality, value =>
+            {
+                settings.LowQuality = !value;
+                Save();
+                App.Stage.SetQuality(!value);
+            });
+
+            Row("settings.debug", -840f, settings.DebugOverlay, value =>
             {
                 settings.DebugOverlay = value;
                 Save();
             });
 
             TextMeshProUGUI languageLabel = Ui.Text("LanguageLabel", Panel, "", 44f, Palette.Sand, TextAlignmentOptions.Left).Localize("settings.language");
-            languageLabel.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -860f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
+            languageLabel.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -990f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
 
             RectTransform languages = Ui.Rect("Languages", Panel);
-            languages.Place(new Vector2(0.5f, 1f), new Vector2(0f, -970f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
+            languages.Place(new Vector2(0.5f, 1f), new Vector2(0f, -1100f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
             _english = Ui.Button("English", languages, "ENGLISH", ButtonStyle.Ghost, new Vector2(360f, 110f), () => App.SetLanguage(Language.English), 40f);
             _english.GetComponent<RectTransform>().Place(new Vector2(0f, 0.5f), Vector2.zero, new Vector2(360f, 110f), new Vector2(0f, 0.5f));
             _russian = Ui.Button("Russian", languages, "РУССКИЙ", ButtonStyle.Ghost, new Vector2(360f, 110f), () => App.SetLanguage(Language.Russian), 40f);
@@ -106,7 +113,7 @@ namespace MonsterRush.Presentation.Screens
 
         private static void Paint(Button button, bool selected)
         {
-            ((Image)button.targetGraphic).color = selected ? Palette.Teal : Palette.PanelLight;
+            ((Image)button.targetGraphic).sprite = selected ? Fantasy.GoldButton : Fantasy.DarkButton;
             button.GetComponentInChildren<TextMeshProUGUI>().color = selected ? Palette.TextDark : Palette.Sand;
         }
 

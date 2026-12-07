@@ -99,24 +99,25 @@ namespace MonsterRush.Presentation.UI
 
         public static Button Button(string name, Transform parent, string label, ButtonStyle style, Vector2 size, UnityAction onClick, float fontSize = 46f)
         {
-            Color background, text;
+            Sprite face;
+            Color text;
             switch (style)
             {
                 case ButtonStyle.Primary:
-                    background = Palette.Teal;
+                    face = Fantasy.GoldButton;
                     text = Palette.TextDark;
                     break;
                 case ButtonStyle.Danger:
-                    background = Palette.Hit;
+                    face = Fantasy.RedButton;
                     text = Palette.White;
                     break;
                 case ButtonStyle.Ghost:
-                    background = Palette.PanelLight;
+                    face = Fantasy.DarkButton;
                     text = Palette.Sand;
                     break;
                 default:
-                    background = Palette.Sand;
-                    text = Palette.TextDark;
+                    face = Fantasy.WoodButton;
+                    text = Palette.Sand;
                     break;
             }
 
@@ -124,10 +125,11 @@ namespace MonsterRush.Presentation.UI
             rect.sizeDelta = size;
 
             // Soft drop shadow under the button.
-            Image shadow = Panel("Shadow", rect, new Color(0f, 0f, 0f, 0.28f), size.y * 0.35f);
-            shadow.rectTransform.Stretch(0f, 8f, 0f, -8f);
+            Image shadow = Panel("Shadow", rect, new Color(0f, 0f, 0f, 0.35f), 28f);
+            shadow.rectTransform.Stretch(2f, 10f, 2f, -8f);
 
-            Image body = Panel("Body", rect, background, size.y * 0.35f, raycast: true);
+            Image body = Image("Body", rect, face, Color.white, raycast: true);
+            body.pixelsPerUnitMultiplier = Mathf.Max(1f, 84f / Mathf.Max(1f, size.y));
             body.rectTransform.Stretch();
 
             TextMeshProUGUI caption = Text("Label", body.rectTransform, label, fontSize, text, TextAlignmentOptions.Center, bold: true);
@@ -205,7 +207,8 @@ namespace MonsterRush.Presentation.UI
         {
             RectTransform rect = Rect(name, parent);
             rect.sizeDelta = new Vector2(size, size);
-            Image body = Panel("Body", rect, Palette.White.WithAlpha(0.1f), size * 0.3f, raycast: true);
+            Image body = Image("Body", rect, Fantasy.DarkButton, Color.white, raycast: true);
+            body.pixelsPerUnitMultiplier = Mathf.Max(1f, 100f / size);
             body.rectTransform.Stretch();
             RectTransform icon = Rect("Icon", body.rectTransform);
             icon.Stretch(size * 0.28f, size * 0.28f, size * 0.28f, size * 0.28f);
