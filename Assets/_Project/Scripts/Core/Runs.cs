@@ -6,6 +6,8 @@ namespace MonsterRush.Core
     [Serializable]
     public sealed class RunSummary
     {
+        /// <summary>Unique id per run so a resent run (offline queue) is never paid twice.</summary>
+        public string RunId;
         public float DurationSeconds;
         public int Kills;
         public int Level;
