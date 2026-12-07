@@ -1,0 +1,21 @@
+{
+    "name": "MonsterRush.Presentation",
+    "rootNamespace": "MonsterRush.Presentation",
+    "references": [
+        "MonsterRush.Core",
+        "MonsterRush.Application",
+        "MonsterRush.Infrastructure",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

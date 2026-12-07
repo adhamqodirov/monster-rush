@@ -1,0 +1,21 @@
+{
+    "name": "MonsterRush.Infrastructure",
+    "rootNamespace": "MonsterRush.Infrastructure",
+    "references": [
+        "MonsterRush.Core",
+        "MonsterRush.Application",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.CloudCode",
+        "Unity.Services.Lobbies"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
