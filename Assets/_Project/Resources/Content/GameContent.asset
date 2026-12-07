@@ -1,0 +1,457 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 814383ef385f64bc2a628a8e69e23258, type: 3}
+  m_Name: GameContent
+  m_EditorClassIdentifier: MonsterRush.Presentation::MonsterRush.Presentation.ContentAsset
+  Content:
+    RunLengthSeconds: 600
+    MaxAliveEnemies: 320
+    BossTimes:
+    - 300
+    - 540
+    BossEnemyIndex: 0500000006000000
+    SwarmFirstSec: 75
+    SwarmIntervalSec: 90
+    SwarmDurationSec: 12
+    SwarmRateMultiplier: 2.5
+    SwarmEnemyIndex: 1
+    Weapons:
+    - Id: magic_bolt
+      NameKey: weapon.bolt
+      DescKey: weapon.bolt.desc
+      Levels:
+      - Damage: 10
+        Cooldown: 1
+        Count: 1
+        Pierce: 0
+        Area: 0
+        Speed: 9
+        Chains: 0
+      - Damage: 12
+        Cooldown: 0.9
+        Count: 2
+        Pierce: 0
+        Area: 0
+        Speed: 9
+        Chains: 0
+      - Damage: 14
+        Cooldown: 0.85
+        Count: 2
+        Pierce: 1
+        Area: 0
+        Speed: 10
+        Chains: 0
+      - Damage: 17
+        Cooldown: 0.8
+        Count: 3
+        Pierce: 1
+        Area: 0
+        Speed: 10
+        Chains: 0
+      - Damage: 21
+        Cooldown: 0.7
+        Count: 4
+        Pierce: 2
+        Area: 0
+        Speed: 11
+        Chains: 0
+    - Id: axes
+      NameKey: weapon.axes
+      DescKey: weapon.axes.desc
+      Levels:
+      - Damage: 8
+        Cooldown: 0.5
+        Count: 2
+        Pierce: 0
+        Area: 1.6
+        Speed: 160
+        Chains: 0
+      - Damage: 10
+        Cooldown: 0.5
+        Count: 2
+        Pierce: 0
+        Area: 1.7
+        Speed: 175
+        Chains: 0
+      - Damage: 12
+        Cooldown: 0.45
+        Count: 3
+        Pierce: 0
+        Area: 1.8
+        Speed: 185
+        Chains: 0
+      - Damage: 14
+        Cooldown: 0.45
+        Count: 3
+        Pierce: 0
+        Area: 1.95
+        Speed: 200
+        Chains: 0
+      - Damage: 18
+        Cooldown: 0.4
+        Count: 4
+        Pierce: 0
+        Area: 2.1
+        Speed: 220
+        Chains: 0
+    - Id: lightning
+      NameKey: weapon.lightning
+      DescKey: weapon.lightning.desc
+      Levels:
+      - Damage: 14
+        Cooldown: 1.6
+        Count: 1
+        Pierce: 0
+        Area: 3
+        Speed: 0
+        Chains: 2
+      - Damage: 17
+        Cooldown: 1.5
+        Count: 1
+        Pierce: 0
+        Area: 3
+        Speed: 0
+        Chains: 3
+      - Damage: 20
+        Cooldown: 1.4
+        Count: 2
+        Pierce: 0
+        Area: 3.2
+        Speed: 0
+        Chains: 3
+      - Damage: 24
+        Cooldown: 1.3
+        Count: 2
+        Pierce: 0
+        Area: 3.4
+        Speed: 0
+        Chains: 4
+      - Damage: 30
+        Cooldown: 1.1
+        Count: 3
+        Pierce: 0
+        Area: 3.6
+        Speed: 0
+        Chains: 5
+    - Id: aura
+      NameKey: weapon.aura
+      DescKey: weapon.aura.desc
+      Levels:
+      - Damage: 5
+        Cooldown: 1
+        Count: 1
+        Pierce: 0
+        Area: 1.6
+        Speed: 0
+        Chains: 0
+      - Damage: 6
+        Cooldown: 0.9
+        Count: 1
+        Pierce: 0
+        Area: 1.8
+        Speed: 0
+        Chains: 0
+      - Damage: 8
+        Cooldown: 0.8
+        Count: 1
+        Pierce: 0
+        Area: 2
+        Speed: 0
+        Chains: 0
+      - Damage: 10
+        Cooldown: 0.7
+        Count: 1
+        Pierce: 0
+        Area: 2.2
+        Speed: 0
+        Chains: 0
+      - Damage: 13
+        Cooldown: 0.6
+        Count: 1
+        Pierce: 0
+        Area: 2.5
+        Speed: 0
+        Chains: 0
+    Passives:
+    - Id: max_hp
+      NameKey: passive.max_hp
+      DescKey: passive.max_hp.desc
+      Stat: 0
+      Kind: 1
+      PerLevel: 0.12
+      MaxLevel: 5
+    - Id: move_speed
+      NameKey: passive.move_speed
+      DescKey: passive.move_speed.desc
+      Stat: 1
+      Kind: 1
+      PerLevel: 0.07
+      MaxLevel: 5
+    - Id: magnet
+      NameKey: passive.magnet
+      DescKey: passive.magnet.desc
+      Stat: 3
+      Kind: 1
+      PerLevel: 0.3
+      MaxLevel: 5
+    - Id: might
+      NameKey: passive.might
+      DescKey: passive.might.desc
+      Stat: 4
+      Kind: 0
+      PerLevel: 0.1
+      MaxLevel: 5
+    - Id: haste
+      NameKey: passive.haste
+      DescKey: passive.haste.desc
+      Stat: 5
+      Kind: 0
+      PerLevel: 0.08
+      MaxLevel: 5
+    Enemies:
+    - Id: slime
+      Behavior: 0
+      Hp: 12
+      Speed: 1.6
+      ContactDamage: 6
+      Radius: 0.38
+      XpTier: 1
+      GoldChance: 0.03
+      KnockbackResist: 0
+    - Id: bat
+      Behavior: 1
+      Hp: 6
+      Speed: 3.1
+      ContactDamage: 4
+      Radius: 0.3
+      XpTier: 1
+      GoldChance: 0.02
+      KnockbackResist: 0
+    - Id: golem
+      Behavior: 2
+      Hp: 70
+      Speed: 0.95
+      ContactDamage: 14
+      Radius: 0.62
+      XpTier: 2
+      GoldChance: 0.12
+      KnockbackResist: 0.8
+    - Id: archer
+      Behavior: 3
+      Hp: 14
+      Speed: 1.4
+      ContactDamage: 5
+      Radius: 0.36
+      XpTier: 2
+      GoldChance: 0.08
+      KnockbackResist: 0.2
+    - Id: charger
+      Behavior: 4
+      Hp: 28
+      Speed: 1.8
+      ContactDamage: 12
+      Radius: 0.5
+      XpTier: 2
+      GoldChance: 0.1
+      KnockbackResist: 0.4
+    - Id: boss_slime
+      Behavior: 5
+      Hp: 1200
+      Speed: 1.3
+      ContactDamage: 20
+      Radius: 1.5
+      XpTier: 3
+      GoldChance: 1
+      KnockbackResist: 0.95
+    - Id: boss_necromancer
+      Behavior: 6
+      Hp: 2600
+      Speed: 1.1
+      ContactDamage: 20
+      Radius: 0.9
+      XpTier: 3
+      GoldChance: 1
+      KnockbackResist: 0.95
+    Waves:
+    - StartSec: 0
+      SpawnPerSec: 0.9
+      HpMult: 1
+      DamageMult: 1
+      Weights:
+      - 1
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+    - StartSec: 30
+      SpawnPerSec: 1.6
+      HpMult: 1.1
+      DamageMult: 1
+      Weights:
+      - 1
+      - 0.4
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+    - StartSec: 60
+      SpawnPerSec: 2.4
+      HpMult: 1.25
+      DamageMult: 1.05
+      Weights:
+      - 1
+      - 0.6
+      - 0.1
+      - 0
+      - 0
+      - 0
+      - 0
+    - StartSec: 120
+      SpawnPerSec: 3.2
+      HpMult: 1.5
+      DamageMult: 1.1
+      Weights:
+      - 1
+      - 0.6
+      - 0.2
+      - 0.25
+      - 0
+      - 0
+      - 0
+    - StartSec: 180
+      SpawnPerSec: 4
+      HpMult: 1.8
+      DamageMult: 1.2
+      Weights:
+      - 1
+      - 0.6
+      - 0.3
+      - 0.3
+      - 0.15
+      - 0
+      - 0
+    - StartSec: 240
+      SpawnPerSec: 4.8
+      HpMult: 2.2
+      DamageMult: 1.3
+      Weights:
+      - 0.9
+      - 0.6
+      - 0.4
+      - 0.35
+      - 0.25
+      - 0
+      - 0
+    - StartSec: 300
+      SpawnPerSec: 4
+      HpMult: 2.6
+      DamageMult: 1.4
+      Weights:
+      - 0.8
+      - 0.5
+      - 0.4
+      - 0.35
+      - 0.3
+      - 0
+      - 0
+    - StartSec: 360
+      SpawnPerSec: 5.6
+      HpMult: 3
+      DamageMult: 1.5
+      Weights:
+      - 0.8
+      - 0.6
+      - 0.5
+      - 0.4
+      - 0.35
+      - 0
+      - 0
+    - StartSec: 420
+      SpawnPerSec: 6.4
+      HpMult: 3.5
+      DamageMult: 1.6
+      Weights:
+      - 0.7
+      - 0.6
+      - 0.55
+      - 0.45
+      - 0.4
+      - 0
+      - 0
+    - StartSec: 480
+      SpawnPerSec: 7.2
+      HpMult: 4.1
+      DamageMult: 1.75
+      Weights:
+      - 0.7
+      - 0.6
+      - 0.6
+      - 0.5
+      - 0.45
+      - 0
+      - 0
+    - StartSec: 540
+      SpawnPerSec: 8
+      HpMult: 4.8
+      DamageMult: 1.9
+      Weights:
+      - 0.6
+      - 0.6
+      - 0.6
+      - 0.5
+      - 0.5
+      - 0
+      - 0
+    Shop:
+    - Id: max_hp
+      NameKey: shop.max_hp
+      Stat: 0
+      Kind: 0
+      PerLevel: 12
+      MaxLevel: 5
+      BaseCost: 50
+      CostGrowth: 1.8
+    - Id: might
+      NameKey: shop.might
+      Stat: 4
+      Kind: 0
+      PerLevel: 0.05
+      MaxLevel: 5
+      BaseCost: 80
+      CostGrowth: 1.8
+    - Id: armor
+      NameKey: shop.armor
+      Stat: 2
+      Kind: 0
+      PerLevel: 1
+      MaxLevel: 5
+      BaseCost: 70
+      CostGrowth: 1.8
+    - Id: move_speed
+      NameKey: shop.move_speed
+      Stat: 1
+      Kind: 1
+      PerLevel: 0.04
+      MaxLevel: 5
+      BaseCost: 60
+      CostGrowth: 1.8
+    - Id: regen
+      NameKey: shop.regen
+      Stat: 6
+      Kind: 0
+      PerLevel: 0.25
+      MaxLevel: 5
+      BaseCost: 90
+      CostGrowth: 1.8

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MonsterRush.Application;
+using MonsterRush.Core;
 using MonsterRush.Infrastructure;
 using MonsterRush.Presentation.Screens;
 using MonsterRush.Presentation.UI;
@@ -18,6 +19,7 @@ namespace MonsterRush.Presentation
     {
         private readonly List<PopupBase> _popups = new List<PopupBase>();
         private ScreenBase _current;
+        private Image _background;
 
         public AppServices Services { get; private set; }
         public RectTransform ScreenLayer { get; private set; }
@@ -55,6 +57,7 @@ namespace MonsterRush.Presentation
             Image background = Ui.Image("Background", root, Sprites.Background, Color.white);
             background.rectTransform.Stretch();
             background.gameObject.AddComponent<BackgroundBubbles>();
+            _background = background;
 
             RectTransform safe = Ui.Rect("SafeArea", root);
             safe.Stretch();
@@ -87,7 +90,26 @@ namespace MonsterRush.Presentation
             return screen;
         }
 
-        public void ShowMenu() => ShowScreen<MenuScreen>(s => s.Build());
+        public void ShowMenu()
+        {
+            SetBackgroundVisible(true);
+            ShowScreen<MenuScreen>(s => s.Build());
+        }
+
+        /// <summary>The menu backdrop covers the camera; hide it during a run so the world shows through.</summary>
+        public void SetBackgroundVisible(bool visible) => _background.gameObject.SetActive(visible);
+
+        public void StartRun()
+        {
+            SetBackgroundVisible(false);
+            new GameObject("Run").AddComponent<Game.RunController>().Begin(this);
+        }
+
+        public void ShowResult(RunSummary summary, long score, long best, bool newBest)
+        {
+            SetBackgroundVisible(true);
+            ShowScreen<ResultScreen>(s => s.Build(summary, score, best, newBest));
+        }
 
         // ---------- language ----------
 

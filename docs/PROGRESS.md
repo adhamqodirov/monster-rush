@@ -9,3 +9,8 @@
   Palette), Bootstrapper/App pattern, Editor scripts (scene builder, player settings, icon, APK build).
 - New: palette (night purple + mint), slime hero art for the icon and menu, new strings and sound ids.
 - Removed the Lobby package from the manifest (unused). No packages added.
+
+## 2026-12-07 — M1/M2
+- Core (stats, damage/crit, XP curve, upgrade roller, wave director, run validator, meta profile) + 61 EditMode tests.
+- Gameplay layer in `Presentation/Game`: struct-array enemies with spatial hash, pooled projectiles/pickups/fx, tiled ground with chunked props, floating joystick.
+- Art: generated pixel-art atlas (Kenney download returned "forbidden"; brief allows the fallback).

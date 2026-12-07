@@ -39,7 +39,7 @@ namespace MonsterRush.Presentation.Screens
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            Ui.Button("Play", buttons, "", ButtonStyle.Primary, new Vector2(760f, 160f), () => App.ShowToast("Coming soon"), 54f).Localize("menu.play");
+            Ui.Button("Play", buttons, "", ButtonStyle.Primary, new Vector2(760f, 160f), () => App.StartRun(), 54f).Localize("menu.play");
             Ui.Button("Settings", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
                 () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1180f), p => p.Build())).Localize("menu.settings");
 

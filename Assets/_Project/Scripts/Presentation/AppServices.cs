@@ -1,3 +1,4 @@
+using MonsterRush.Core;
 using MonsterRush.Infrastructure;
 using UnityEngine;
 
@@ -11,10 +12,14 @@ namespace MonsterRush.Presentation
             Settings = new SettingsService();
             Audio = new AudioService(host, Settings.Current);
             Haptics = new HapticsService(Settings.Current);
+            Profile = new ProfileService();
+            Content = ContentAsset.Load();
         }
 
         public SettingsService Settings { get; }
         public AudioService Audio { get; }
         public HapticsService Haptics { get; }
+        public ProfileService Profile { get; }
+        public ContentSet Content { get; }
     }
 }
