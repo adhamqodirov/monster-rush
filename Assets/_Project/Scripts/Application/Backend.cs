@@ -30,6 +30,7 @@ namespace MonsterRush.Application
         public bool LeaderboardUpdated;
         public long Score;
         public int GoldAdded;
+        public string HeroId;
         public ProfileData Profile;
     }
 

@@ -14,6 +14,9 @@ namespace MonsterRush.Core
         public int Gold;
         public int BossesKilled;
         public bool Victory;
+
+        /// <summary>Which hero played. Empty in runs queued by v1.0 (treated as the default hero).</summary>
+        public string HeroId;
     }
 
     public readonly struct ValidationResult
@@ -64,6 +67,11 @@ namespace MonsterRush.Core
             if (float.IsNaN(s.DurationSeconds) || s.DurationSeconds < 0f || s.Kills < 0 || s.Gold < 0 || s.Level < 1 || s.BossesKilled < 0)
             {
                 return ValidationResult.Fail("negative_values");
+            }
+
+            if (!string.IsNullOrEmpty(s.HeroId) && content.FindHero(s.HeroId) == null)
+            {
+                return ValidationResult.Fail("unknown_hero");
             }
 
             if (s.DurationSeconds > content.RunLengthSeconds + RunRules.TimeTolerance)

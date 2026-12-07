@@ -19,5 +19,11 @@ namespace MonsterRush.Application
 
         /// <summary>Leaderboard nickname; generated on first launch, editable in Settings.</summary>
         public string PlayerName = string.Empty;
+
+        /// <summary>Last hero picked on the hero select screen.</summary>
+        public string HeroId = string.Empty;
+
+        /// <summary>Low graphics preset: no real-time shadows, minimal post-processing. Also set automatically on slow devices.</summary>
+        public bool LowQuality;
     }
 }

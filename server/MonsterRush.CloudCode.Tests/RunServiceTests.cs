@@ -52,6 +52,41 @@ namespace MonsterRush.CloudCode.Tests
         }
 
         [Fact]
+        public async Task HeroId_IsAccepted_AndRecordedOnTheProfile()
+        {
+            var kit = new RunServiceKit();
+            RunSummary run = RunServiceKit.GoodRun();
+            run.HeroId = DefaultContent.Knight;
+            SubmitRunResult result = await kit.Service.SubmitRunAsync("p1", run);
+            Assert.True(result.Accepted);
+            Assert.Equal(DefaultContent.Knight, result.HeroId);
+            ProfileState state = (await kit.Store.LoadAsync("p1")).State;
+            Assert.Equal(DefaultContent.Knight, state.LastHeroId);
+            Assert.Equal(1, state.RunsByHero[DefaultContent.Knight]);
+        }
+
+        [Fact]
+        public async Task RunWithoutAHero_FromAnOlderClient_CountsForTheDefaultHero()
+        {
+            var kit = new RunServiceKit();
+            SubmitRunResult result = await kit.Service.SubmitRunAsync("p1", RunServiceKit.GoodRun());
+            Assert.True(result.Accepted);
+            Assert.Equal(DefaultContent.Wizard, result.HeroId);
+        }
+
+        [Fact]
+        public async Task UnknownHero_IsRejected_AndPaysNothing()
+        {
+            var kit = new RunServiceKit();
+            RunSummary run = RunServiceKit.GoodRun();
+            run.HeroId = "god_mode";
+            SubmitRunResult result = await kit.Service.SubmitRunAsync("p1", run);
+            Assert.False(result.Accepted);
+            Assert.Equal("unknown_hero", result.Reason);
+            Assert.Equal(0, (await kit.Service.GetProfileAsync("p1")).Gold);
+        }
+
+        [Fact]
         public async Task NullSummary_IsRejected()
         {
             var kit = new RunServiceKit();

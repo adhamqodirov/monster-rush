@@ -22,6 +22,9 @@ namespace MonsterRush.CloudCode.Profiles
         public bool LeaderboardUpdated { get; set; }
         public long Score { get; set; }
         public int GoldAdded { get; set; }
+
+        /// <summary>The hero the accepted run was recorded for.</summary>
+        public string HeroId { get; set; } = string.Empty;
         public ProfileDto Profile { get; set; }
     }
 

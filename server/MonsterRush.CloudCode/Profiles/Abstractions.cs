@@ -16,6 +16,10 @@ namespace MonsterRush.CloudCode.Profiles
         public long LastRunUnixSeconds;
         public int RunsAccepted;
         public int RunsRejected;
+
+        /// <summary>Hero of the most recent accepted run, and how many accepted runs each hero has.</summary>
+        public string LastHeroId;
+        public Dictionary<string, int> RunsByHero = new Dictionary<string, int>();
     }
 
     public sealed class LoadedProfile

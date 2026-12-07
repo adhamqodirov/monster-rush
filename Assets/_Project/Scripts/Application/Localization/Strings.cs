@@ -109,6 +109,27 @@ namespace MonsterRush.Application
             ["lb.you"] = new[] { "YOU", "ТЫ" },
             ["lb.retry"] = new[] { "RETRY", "ПОВТОРИТЬ" },
             ["lb.hint"] = new[] { "Score = survival seconds x 1000 + kills", "Очки = секунды выживания x 1000 + убийства" },
+            // ----- heroes -----
+            ["heroes.title"] = new[] { "CHOOSE YOUR HERO", "ВЫБЕРИ ГЕРОЯ" },
+            ["heroes.start"] = new[] { "START", "В БОЙ" },
+            ["hero.wizard"] = new[] { "Wizard", "Маг" },
+            ["hero.wizard.desc"] = new[] { "Balanced. Homing magic bolts.", "Сбалансированный. Самонаводящиеся стрелы магии." },
+            ["hero.knight"] = new[] { "Knight", "Рыцарь" },
+            ["hero.knight.desc"] = new[] { "Tough and armoured, but slow.", "Крепкий и бронированный, но медленный." },
+            ["hero.ranger"] = new[] { "Ranger", "Следопыт" },
+            ["hero.ranger.desc"] = new[] { "Fast and sharp, but fragile.", "Быстрый и меткий, но хрупкий." },
+            ["stat.hp"] = new[] { "HEALTH", "ЗДОРОВЬЕ" },
+            ["stat.speed"] = new[] { "SPEED", "СКОРОСТЬ" },
+            ["stat.armor"] = new[] { "ARMOR", "БРОНЯ" },
+            ["stat.crit"] = new[] { "CRIT", "КРИТ" },
+            ["weapon.arrow"] = new[] { "Piercing Arrow", "Пронзающая стрела" },
+            ["weapon.arrow.desc"] = new[] { "Fast arrows that fly straight through enemies.", "Быстрые стрелы, летящие сквозь врагов." },
+
+            // ----- 3D HUD & quality -----
+            ["hud.score"] = new[] { "SCORE {0}", "СЧЁТ {0}" },
+            ["settings.quality"] = new[] { "High graphics", "Высокое качество" },
+            ["quality.lowered"] = new[] { "Graphics lowered for a smoother game", "Качество снижено ради плавности" },
+
             ["status.syncing"] = new[] { "Syncing...", "Синхронизация..." },
             ["status.online"] = new[] { "Online", "Онлайн" },
             ["status.offline"] = new[] { "Offline", "Офлайн" },

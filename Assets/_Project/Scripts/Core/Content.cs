@@ -102,11 +102,33 @@ namespace MonsterRush.Core
         public float CostGrowth = 1.8f;
     }
 
+    /// <summary>A playable hero: base stats (before shop and passive modifiers) and the weapon the run starts with.</summary>
+    [Serializable]
+    public sealed class HeroDef
+    {
+        public string Id;
+        public string NameKey;
+        public string DescKey;
+        public string StartingWeaponId;
+        public float MaxHp = 100f;
+        public float MoveSpeed = 4.2f;
+        public float Armor;
+        public float CritChance = 0.05f;
+
+        public void ApplyTo(StatSheet stats)
+        {
+            stats.SetBase(StatKind.MaxHp, MaxHp);
+            stats.SetBase(StatKind.MoveSpeed, MoveSpeed);
+            stats.SetBase(StatKind.Armor, Armor);
+            stats.SetBase(StatKind.CritChance, CritChance);
+        }
+    }
+
     [Serializable]
     public sealed class ContentSet
     {
         public float RunLengthSeconds = 600f;
-        public int MaxAliveEnemies = 320;
+        public int MaxAliveEnemies = 150;
         public float[] BossTimes = { 300f, 540f };
         public int[] BossEnemyIndex = { 5, 6 };
 
@@ -122,10 +144,19 @@ namespace MonsterRush.Core
         public WaveEntry[] Waves;
         public ShopUpgradeDef[] Shop;
 
+        /// <summary>The first hero is the default.</summary>
+        public HeroDef[] Heroes;
+
         public WeaponDef FindWeapon(string id) => Array.Find(Weapons, w => w.Id == id);
 
         public PassiveDef FindPassive(string id) => Array.Find(Passives, p => p.Id == id);
 
         public ShopUpgradeDef FindShop(string id) => Array.Find(Shop, s => s.Id == id);
+
+        /// <summary>The hero with this id, or null when there is none.</summary>
+        public HeroDef FindHero(string id) => Array.Find(Heroes, h => h.Id == id);
+
+        /// <summary>Like <see cref="FindHero"/> but falls back to the default hero (empty or unknown ids, old saves).</summary>
+        public HeroDef HeroOrDefault(string id) => FindHero(id) ?? Heroes[0];
     }
 }

@@ -33,18 +33,21 @@ namespace MonsterRush.Application
         private float _bossIntroLeft;
         private int _pendingLevelUps;
 
-        public RunSession(ContentSet content, MetaProfile profile, IRandom rng)
+        public RunSession(ContentSet content, MetaProfile profile, IRandom rng, string heroId = null)
         {
             _content = content;
             _rng = rng;
             _waves = new WaveDirector(content);
             Stats = new StatSheet();
+            Hero = content.HeroOrDefault(heroId);
+            Hero.ApplyTo(Stats);
             profile?.ApplyTo(Stats, content);
             Hp = MaxHp;
-            _owned["magic_bolt"] = 1;
+            _owned[Hero.StartingWeaponId] = 1;
         }
 
         public StatSheet Stats { get; }
+        public HeroDef Hero { get; }
         public ContentSet Content => _content;
         public WaveDirector Waves => _waves;
         public IReadOnlyDictionary<string, int> Owned => _owned;
@@ -247,7 +250,8 @@ namespace MonsterRush.Application
             Level = Level,
             Gold = Gold,
             BossesKilled = BossesKilled,
-            Victory = Victory
+            Victory = Victory,
+            HeroId = Hero.Id
         };
 
         private void BeginLevelUp()

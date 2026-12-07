@@ -80,6 +80,10 @@ namespace MonsterRush.CloudCode.Profiles
 
                 state.LastRunUnixSeconds = now;
                 state.RunsAccepted++;
+                string heroId = _content.HeroOrDefault(summary.HeroId).Id;
+                state.LastHeroId = heroId;
+                state.RunsByHero.TryGetValue(heroId, out int heroRuns);
+                state.RunsByHero[heroId] = heroRuns + 1;
                 if (!string.IsNullOrEmpty(summary.RunId))
                 {
                     state.RecentRunIds.Add(summary.RunId);
@@ -92,7 +96,7 @@ namespace MonsterRush.CloudCode.Profiles
                 if (await _store.SaveAsync(playerId, state, loaded?.ConcurrencyToken))
                 {
                     bool onBoard = await TrySubmitScoreAsync(playerId, score);
-                    return new SubmitRunResult { Accepted = true, Score = score, GoldAdded = summary.Gold, LeaderboardUpdated = onBoard, Profile = ToDto(state) };
+                    return new SubmitRunResult { Accepted = true, Score = score, GoldAdded = summary.Gold, HeroId = heroId, LeaderboardUpdated = onBoard, Profile = ToDto(state) };
                 }
             }
 
